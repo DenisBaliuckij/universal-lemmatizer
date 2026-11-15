@@ -20,16 +20,17 @@ verified (form -> lemma) pairs, then self-test seed benefit on the GPU. Updated 
 hau (Hausa) · zsm (Malay) · ceb (Cebuano) · mlg (Malagasy) ·
 amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
 
-## DONE (seeded vs zero-shot, self-test 2026-11-15T20:42Z)
-- swa (Swahili) — seeded 4/6 vs zero-shot 2/6 (+2)
-- tgl (Tagalog) — seeded 4/5 vs zero-shot 4/5 (+0; one flip each way)
+## DONE (seeded vs zero-shot, self-test 2026-11-15T21:52Z, 7 languages)
+- zul (Zulu)       — seeded 5/6 vs zero-shot 0/6 (+5)
+- xho (Xhosa)      — seeded 3/6 vs zero-shot 0/6 (+3)
+- zsm (Malay)      — seeded 5/6 vs zero-shot 2/6 (+3)
+- swa (Swahili)    — seeded 4/6 vs zero-shot 2/6 (+2)
 - ind (Indonesian) — seeded 5/6 vs zero-shot 4/6 (+1)
-- zul (Zulu) — seeded 5/6 vs zero-shot 0/6 (+5)
-- TOTAL so far: seeded 18/23 (78%) vs zero-shot 10/23 (43%), +8 over 4 languages.
-- xho (Xhosa) — seed+gold written (web-verified Bantu class prefixes); pending next self-test.
-- hau (Hausa) — verified-only reduced set (5 seed / 3 gold; irregular plurals, UCLA grammar);
-  pending next self-test. [new langs since last self-test: xho, hau = 2; self-test due after the 3rd]
-- PDF overwrite COMPLETED this tick — revised survey now at the original path; sibling removed.
+- tgl (Tagalog)    — seeded 4/5 vs zero-shot 4/5 (+0; one flip each way)
+- hau (Hausa)      — seeded 0/3 vs zero-shot 0/3 (+0; irregular/suppletive plurals don't
+  generalise from a few exemplars — an honest limit, not a seed-format problem)
+- **TOTAL: seeded 26/38 (68%) vs zero-shot 12/38 (32%), +14 over 7 languages.**
+- PDF overwrite COMPLETED earlier — revised survey at the original path; sibling removed.
 
 ## SKIPPED
 - yor (Yoruba) — predominantly analytic: plurality marked by the free particle «àwọn», not by
