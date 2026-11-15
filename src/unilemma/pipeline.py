@@ -1,0 +1,111 @@
+"""The universal lemmatizer pipeline (design section 2).
+
+    text -> normalise/segment -> language detection (interpretable | neural)
+         -> if the language has a lemmatizer: apply it (Tier A)
+            else: generate one (template adaptation | neural) -> apply it
+         -> lemmas (uniform contract, section 9)
+
+Detection and generation each have the two variants from the concept; which is used is
+chosen by `lid=` and `generation=`. Neural variants degrade to interpretable ones when no
+LLM backend is configured, so the whole pipeline runs offline.
+"""
+from __future__ import annotations
+
+from .config import Config
+from .contract import GrammarRef, LanguageTag, LemmatizeResult, SegmentResult, TokenLemma
+from .generate.neural import NeuralGenerator
+from .generate.template import TemplateAdapter
+from .integration.lingua_rules import RuleRepo
+from .integration.ontologies import OntologyRepo
+from .integration.prompts import PromptRepo
+from .langid import Detection
+from .langid.interpretable import InterpretableLID
+from .langid.neural import NeuralLID
+from .lemmatizer.rulebased import RuleBasedLemmatizer
+from .llm import LLMClient
+from .normalize import normalise, segment_sentences, tokenize
+
+# ISO 639-3 -> linguist-prompts language directory name (for the neural prompt)
+_ISO_TO_PROMPT = {"rus": "russian", "lat": "latin", "fas": "persian", "spa": "spanish",
+                  "cmn": "chinese", "ckt": "chukchi", "bbo": "konabere"}
+
+
+class UniversalLemmatizer:
+    def __init__(self, cfg: Config | None = None, *, lid: str = "auto",
+                 generation: str = "template") -> None:
+        self.cfg = cfg or Config()
+        self.repo = RuleRepo(self.cfg)
+        self.llm = LLMClient(self.cfg)
+        self.interp = InterpretableLID(self.repo, self.cfg)
+        self.neural = NeuralLID(self.repo, self.llm)
+        self.template = TemplateAdapter(self.repo, self.cfg)
+        self.neural_gen = NeuralGenerator(self.repo, PromptRepo(self.cfg),
+                                          OntologyRepo(self.cfg), self.llm, self.cfg)
+        self.lid = lid                       # auto | interpretable | neural
+        self.generation = generation         # template | neural
+        self._tier_a: dict[str, RuleBasedLemmatizer] = {}
+
+    # ---- detection -----------------------------------------------------------
+    def _detect(self, text: str, hint: str | None) -> Detection:
+        if hint:
+            code = self.repo.resolve(code=hint) or self.repo.resolve(iso639_3=hint)
+            iso = self.repo.languages()[code].iso639_3 if code else hint
+            from .normalize import dominant_script
+            return Detection(code, iso, 1.0, "hint", dominant_script(text),
+                             "known" if code else "unknown")
+        if self.lid in ("neural", "auto") and self.neural.available:
+            d = self.neural.detect(text)
+            if d and (d.code or self.lid == "neural"):
+                return d
+        return self.interp.detect(text)
+
+    def _tier_a_for(self, code: str) -> RuleBasedLemmatizer:
+        if code not in self._tier_a:
+            self._tier_a[code] = RuleBasedLemmatizer(self.repo, code)
+        return self._tier_a[code]
+
+    # ---- generation routing --------------------------------------------------
+    def _donor_for(self, text: str) -> str | None:
+        """Closest rule-bearing language of the same script — the template donor."""
+        d = self.interp.detect(text)
+        return d.code
+
+    def _generate(self, words, det: Detection, donor: str | None):
+        iso = det.iso639_3
+        name = _ISO_TO_PROMPT.get(iso or "")
+        if self.generation == "neural":
+            toks = self.neural_gen.lemmatize(words, iso=iso, name=name, donor_code=donor)
+            if toks is not None:
+                ref = GrammarRef(id=f"{iso or 'gen'}@neural", status="provisional",
+                                 sources=["linguist-prompts", "ontologies", f"donor:{donor}"])
+                return toks, ref, "C"
+        if donor:                                      # interpretable: adapt a template
+            target = det.code or (iso or "gen")
+            ref = self.template.adapt(target_code=target, target_iso=iso,
+                                      donor_code=donor, target_name=name or iso)
+            lem = RuleBasedLemmatizer(self.template.repo_for_generated(), target)
+            return lem.lemmatize(words), ref, "C"
+        return ([TokenLemma(form=w, lemma=w.lower(), confidence=0.2, origin="fallback")
+                 for w in words], None, "none")
+
+    # ---- public API ----------------------------------------------------------
+    def lemmatize(self, text: str, hint_language: str | None = None) -> LemmatizeResult:
+        text = normalise(text)
+        result = LemmatizeResult()
+        for start, end, sent in segment_sentences(text):
+            det = self._detect(sent, hint_language)
+            words = tokenize(sent)
+            if det.code and self.repo.has_rules(det.code):
+                tokens = self._tier_a_for(det.code).lemmatize(words)
+                grammar = GrammarRef(id=f"{det.code}@curated", status="curated",
+                                     sources=[f"lingua-rules:{det.code}"])
+                tier, status = "A", "known"
+            else:
+                donor = self._donor_for(sent)
+                tokens, grammar, tier = self._generate(words, det, donor)
+                status = "generated" if grammar else "unknown"
+            lang = LanguageTag(glottocode=None, iso639_3=det.iso639_3, status=status,
+                               confidence=det.confidence, method=det.method, script=det.script)
+            result.segments.append(SegmentResult(span=[start, end], language=lang,
+                                                  tier=tier, grammar=grammar, tokens=tokens))
+        return result

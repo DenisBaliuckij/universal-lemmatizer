@@ -1,0 +1,174 @@
+"""Dynamic adapter onto the lingua-rules repository.
+
+lingua-rules stores Clingo (ASP) grammar rules per language and word category, plus
+TSV datasets (lexicon, exceptions, paradigms). It *generates* forms (lemma -> form).
+This adapter:
+  * discovers which languages exist by scanning rules/ (no hard-coded list);
+  * reads each language's lemmas, exceptions and feature vocabulary;
+  * drives the real lingua-rules engine to generate forms (used to invert the rules
+    into a lemmatizer — form -> lemma — in lemmatizer/rulebased.py).
+
+Everything is keyed off cfg.rules_dir, so a language added to lingua-rules is picked
+up with no change here.
+"""
+from __future__ import annotations
+
+import csv
+import functools
+import itertools
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+
+@dataclass(frozen=True)
+class LangInfo:
+    code: str                 # lingua-rules directory name, e.g. "en", "ru"
+    name: str
+    iso639_3: str | None
+    categories: tuple[str, ...]
+    dir: Path
+
+
+class RuleRepo:
+    def __init__(self, cfg, rules_dir: Path | None = None) -> None:
+        self.cfg = cfg
+        # rules_dir defaults to the curated lingua-rules tree, but can point at a
+        # generated-grammar tree (Tier B/C) with the identical layout.
+        self.rules_dir: Path = Path(rules_dir) if rules_dir else cfg.rules_dir
+        src = str(Path(cfg.lingua_rules_path) / "src")
+        if src not in sys.path:
+            sys.path.insert(0, src)
+        # import the real engine (needs clingo + pyyaml)
+        from lingua_rules.engine.runner import generate_forms  # noqa: E402
+        self._generate_forms = generate_forms
+
+    # ---- discovery -----------------------------------------------------------
+    @functools.cache
+    def languages(self) -> dict[str, LangInfo]:
+        out: dict[str, LangInfo] = {}
+        if not self.rules_dir.is_dir():
+            return out
+        for d in sorted(self.rules_dir.iterdir()):
+            cfg_file = d / "lang.yaml"
+            if not (d.is_dir() and cfg_file.is_file()):
+                continue
+            try:
+                meta = yaml.safe_load(cfg_file.read_text(encoding="utf-8")) or {}
+            except (OSError, yaml.YAMLError):
+                continue
+            cats = tuple(meta.get("categories", []) or [])
+            out[d.name] = LangInfo(code=d.name, name=meta.get("name", d.name),
+                                   iso639_3=meta.get("iso639_3"), categories=cats, dir=d)
+        return out
+
+    def has_rules(self, code: str) -> bool:
+        li = self.languages().get(code)
+        # A real (curated) language has at least one category with a non-empty .lp rule file.
+        if not li:
+            return False
+        return any((li.dir / f"{c}.lp").is_file() and (li.dir / f"{c}.lp").stat().st_size > 0
+                   for c in li.categories)
+
+    def resolve(self, *, code: str | None = None, iso639_3: str | None = None) -> str | None:
+        langs = self.languages()
+        if code and code in langs:
+            return code
+        if iso639_3:
+            for c, li in langs.items():
+                if li.iso639_3 == iso639_3:
+                    return c
+        return None
+
+    # ---- lexical data --------------------------------------------------------
+    def _read_tsv(self, path: Path) -> list[dict]:
+        if not path.is_file():
+            return []
+        with path.open(encoding="utf-8", newline="") as fh:
+            return list(csv.DictReader(fh, delimiter="\t"))
+
+    @functools.cache
+    def exception_rows(self, code: str) -> tuple[tuple[str, str, str, str], ...]:
+        """(lemma, features, form, category) for every exceptions.tsv row — the
+        irregulars, which invert directly to form -> lemma."""
+        li = self.languages().get(code)
+        rows: list[tuple[str, str, str, str]] = []
+        if not li:
+            return tuple(rows)
+        for cat in li.categories:
+            for r in self._read_tsv(li.dir / "data" / f"{cat}.exceptions.tsv"):
+                lemma, form = r.get("lemma"), r.get("form")
+                if lemma and form:
+                    rows.append((lemma, r.get("features", ""), form, cat))
+        return tuple(rows)
+
+    @functools.cache
+    def lemmas(self, code: str) -> frozenset[str]:
+        """Lemmas lingua-rules knows for this language (lexicon + exceptions)."""
+        li = self.languages().get(code)
+        out: set[str] = set()
+        if not li:
+            return frozenset(out)
+        for cat in li.categories:
+            for r in self._read_tsv(li.dir / "data" / f"{cat}.lexicon.tsv"):
+                if r.get("lemma"):
+                    out.add(r["lemma"])
+            for r in self._read_tsv(li.dir / "data" / f"{cat}.exceptions.tsv"):
+                if r.get("lemma"):
+                    out.add(r["lemma"])
+        return frozenset(out)
+
+    @functools.cache
+    def _dimensions(self, code: str) -> tuple[tuple[str, tuple[str, ...]], ...]:
+        li = self.languages().get(code)
+        if not li:
+            return ()
+        try:
+            feats = yaml.safe_load((li.dir / "features.yaml").read_text(encoding="utf-8")) or {}
+        except (OSError, yaml.YAMLError):
+            return ()
+        dims = feats.get("dimensions", {}) or {}
+        out = []
+        for name, spec in dims.items():
+            vals = (spec or {}).get("values") or []
+            if vals:
+                out.append((name, tuple(vals)))
+        return tuple(out)
+
+    # ---- generation (drives the real engine; cached) -------------------------
+    @functools.cache
+    def generate(self, code: str, category: str, lemma: str, feature_str: str) -> str | None:
+        feats = dict(kv.split("=", 1) for kv in feature_str.split("|") if "=" in kv)
+        try:
+            return self._generate_forms(self.rules_dir, code, category, lemma, feats).form
+        except Exception:  # noqa: BLE001 — unknown feature / no rule / parse error == "no form"
+            return None
+
+    @functools.cache
+    def paradigm_slots(self, code: str, category: str) -> tuple[str, ...]:
+        """Feature-strings ('dim=val|dim2=val2') that actually produce a form for this
+        category, discovered by probing the engine — so we never hard-code which feature
+        dimensions a category uses. Capped at 2 active dimensions to bound the paradigm."""
+        li = self.languages().get(code)
+        if not li or category not in li.categories:
+            return ()
+        probe = next((lm for lm in sorted(self.lemmas(code)) if lm.isalpha()), "test")
+        dims = self._dimensions(code)
+        # which dimensions are active for this category?
+        active: list[tuple[str, tuple[str, ...]]] = []
+        for name, vals in dims:
+            if any(self.generate(code, category, probe, f"{name}={v}") for v in vals):
+                active.append((name, vals))
+        active = active[:2]  # bound the cross product
+        if not active:
+            return ()
+        names = [n for n, _ in active]
+        valuesets = [v for _, v in active]
+        slots = []
+        for combo in itertools.product(*valuesets):
+            fs = "|".join(f"{n}={v}" for n, v in zip(names, combo))
+            if self.generate(code, category, probe, fs):
+                slots.append(fs)
+        return tuple(slots)

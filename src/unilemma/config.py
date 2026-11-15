@@ -1,0 +1,53 @@
+"""Runtime configuration — the seam that makes integration *dynamic*.
+
+Every external artifact set (grammar rules, ontologies, prompts, raw corpus, the
+neural backend) is located by a path/URL resolved here, from environment variables
+with local-checkout defaults. Nothing about which languages, rules or prompts exist
+is hard-coded: the integration layer discovers them by scanning these locations at
+runtime, so dropping a new language into lingua-rules or a new prompt into
+linguist-prompts is picked up with no code change.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+_REPOS = Path(os.getenv("ULEMMA_REPOS_ROOT", r"C:\Repositories"))
+
+
+def _path(env: str, default: Path) -> Path:
+    v = os.getenv(env)
+    return Path(v) if v else default
+
+
+@dataclass
+class Config:
+    # --- artifact sources (dynamically scanned; see integration/*) ---
+    lingua_rules_path: Path = field(default_factory=lambda: _path("ULEMMA_LINGUA_RULES", _REPOS / "lingua-rules"))
+    ontologies_path: Path = field(default_factory=lambda: _path("ULEMMA_ONTOLOGIES", _REPOS / "ontologies"))
+    prompts_path: Path = field(default_factory=lambda: _path("ULEMMA_LINGUIST_PROMPTS", _REPOS / "linguist-prompts"))
+    corpus_path: Path | None = field(default_factory=lambda: (_path("ULEMMA_CORPUS", Path("")) if os.getenv("ULEMMA_CORPUS") else None))
+    # bundled per-language sample corpora (<iso639_3>.txt) — the offline evidence the
+    # interpretable detector matches against; an external corpus_path extends it.
+    corpus_samples_path: Path = field(default_factory=lambda: Path(__file__).parent / "corpus_samples")
+    # where generated/provisional grammars are written (own tier, kept apart from curated rules)
+    generated_path: Path = field(default_factory=lambda: _path("ULEMMA_GENERATED", _REPOS / "universal-lemmatizer" / "generated-grammars"))
+
+    # --- neural backend (OpenAI-compatible; e.g. the lab GPU LLM). Optional. ---
+    llm_url: str | None = field(default_factory=lambda: os.getenv("ULEMMA_LLM_URL"))
+    llm_model: str = field(default_factory=lambda: os.getenv("ULEMMA_LLM_MODEL", "qwen3:8b"))
+    llm_api_key: str | None = field(default_factory=lambda: os.getenv("ULEMMA_LLM_API_KEY"))
+    llm_timeout: float = field(default_factory=lambda: float(os.getenv("ULEMMA_LLM_TIMEOUT", "60")))
+
+    # --- detection thresholds (open-set rejection, design section 3) ---
+    lid_min_score: float = field(default_factory=lambda: float(os.getenv("ULEMMA_LID_MIN_SCORE", "0.015")))
+
+    @property
+    def rules_dir(self) -> Path:
+        """The lingua-rules `rules/` directory (per-language ASP + data)."""
+        return self.lingua_rules_path / "rules"
+
+    @property
+    def llm_enabled(self) -> bool:
+        return bool(self.llm_url)

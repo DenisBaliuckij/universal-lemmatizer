@@ -1,0 +1,58 @@
+"""Interpretable generation — adapt a template lemmatizer (design Tier B/C,
+"адаптация шаблонного лемматизатора").
+
+A language with no rules of its own borrows the grammar of a donor language that has
+them (typically a relative, same script). We clone the donor's lingua-rules directory
+into the generated-grammar tree under the target code, rewrite lang.yaml for the target,
+and optionally substitute affixes supplied as overrides. The result is an ordinary
+lingua-rules grammar with status=provisional, lemmatized by the same Tier-A engine — so
+the whole thing stays inspectable and editable by a linguist.
+"""
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import yaml
+
+from ..contract import GrammarRef
+from ..integration.lingua_rules import RuleRepo
+
+
+class TemplateAdapter:
+    def __init__(self, repo: RuleRepo, cfg) -> None:
+        self.repo = repo
+        self.cfg = cfg
+        self.out_root: Path = Path(cfg.generated_path)
+
+    def adapt(self, *, target_code: str, target_iso: str | None, donor_code: str,
+              target_name: str | None = None, affix_overrides: dict[str, str] | None = None) -> GrammarRef:
+        donor = self.repo.languages().get(donor_code)
+        if not donor:
+            raise ValueError(f"donor language {donor_code!r} not found in lingua-rules")
+        dest = self.out_root / target_code
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(donor.dir, dest)
+
+        # rewrite identity
+        (dest / "lang.yaml").write_text(yaml.safe_dump({
+            "name": target_name or target_code,
+            "iso639_3": target_iso,
+            "categories": list(donor.categories),
+        }, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        # optional affix substitution in the regular-rule data (literal, transparent)
+        if affix_overrides:
+            for p in dest.rglob("*.tsv"):
+                text = p.read_text(encoding="utf-8")
+                for old, new in affix_overrides.items():
+                    text = text.replace(old, new)
+                p.write_text(text, encoding="utf-8")
+
+        return GrammarRef(id=f"{target_code}@template:{donor_code}", status="provisional",
+                          sources=[f"lingua-rules:{donor_code}", "template-adaptation"])
+
+    def repo_for_generated(self) -> RuleRepo:
+        """A RuleRepo bound to the generated-grammar tree (same engine, different rules_dir)."""
+        return RuleRepo(self.cfg, rules_dir=self.out_root)
