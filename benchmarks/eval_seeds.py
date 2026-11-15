@@ -58,8 +58,9 @@ def accuracy(gen, iso, name, gold):
 
 # ISO 639-3 -> a human name for the prompt
 NAMES = {"swa": "swahili", "tgl": "tagalog", "ind": "indonesian", "zul": "zulu",
-         "yor": "yoruba", "hau": "hausa", "amh": "amharic", "som": "somali",
-         "vie": "vietnamese", "msa": "malay", "ceb": "cebuano"}
+         "xho": "xhosa", "yor": "yoruba", "hau": "hausa", "amh": "amharic",
+         "som": "somali", "vie": "vietnamese", "msa": "malay", "zsm": "malay",
+         "ceb": "cebuano", "mlg": "malagasy", "quz": "quechua", "grn": "guarani"}
 
 
 def main():

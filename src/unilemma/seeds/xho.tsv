@@ -1,0 +1,11 @@
+# Xhosa (xho) seed lexicon — surface_form<TAB>lemma (singular, dictionary form).
+# Bantu noun-class PREFIX substitution for plural->singular (2->1 aba-/um-, 10->9 izin-/in-,
+# 6->9 ama-/in-, 4->3 imi-/um-). Web-verified (SADiLaR isiXhosa grammar; DSAE).
+abantu	umntu
+izindlu	indlu
+amadoda	indoda
+abafazi	umfazi
+imithi	umthi
+izinja	inja
+abafundi	umfundi
+izinkomo	inkomo

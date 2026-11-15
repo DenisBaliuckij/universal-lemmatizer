@@ -24,7 +24,7 @@ retry next tick. Once it succeeds, delete the sibling and remove this step.
    summary table here, then STOP the loop (ScheduleWakeup stop:true).
 
 ## QUEUE (rule-less, model-known, typologically diverse)
-yor (Yoruba) · hau (Hausa) · zsm (Malay) · ceb (Cebuano) · xho (Xhosa) · mlg (Malagasy) ·
+hau (Hausa) · zsm (Malay) · ceb (Cebuano) · mlg (Malagasy) ·
 amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
 
 ## DONE (seeded vs zero-shot, self-test 2026-11-15T20:42Z)
@@ -33,9 +33,12 @@ amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
 - ind (Indonesian) — seeded 5/6 vs zero-shot 4/6 (+1)
 - zul (Zulu) — seeded 5/6 vs zero-shot 0/6 (+5)
 - TOTAL so far: seeded 18/23 (78%) vs zero-shot 10/23 (43%), +8 over 4 languages.
+- xho (Xhosa) — seed+gold written (web-verified Bantu class prefixes); pending next self-test.
 
 ## SKIPPED
-(none yet)
+- yor (Yoruba) — predominantly analytic: plurality marked by the free particle «àwọn», not by
+  affixes; "major word classes do not have inflectional properties" (Ajiboye; UD Yorùbá). Surface
+  form ≈ lemma, so a seed lexicon has nothing to teach. (web-verified 2026-11-15)
 
 ## NOTES
 - Self-test harness: `benchmarks/eval_seeds.py`; results append to `benchmarks/results.tsv`
