@@ -3,6 +3,13 @@
 Autonomous loop: expand per-language seed lexicons for rule-less languages by web-sourcing
 verified (form -> lemma) pairs, then self-test seed benefit on the GPU. Updated each tick.
 
+## Tick step 0 — finish the PDF overwrite (until done)
+The revised lemmatizer-survey PDF is staged at
+`C:\Repositories\langembed_skeleton\ЛАНС_обзор_лемматизаторов.ОБНОВЛЁННЫЙ.pdf` but the original
+`…\ЛАНС_обзор_лемматизаторов.pdf` was locked by an open viewer. Each tick, try to copy the staged
+sibling over the original (PowerShell `Copy-Item -Force`). If it still errors as locked, skip and
+retry next tick. Once it succeeds, delete the sibling and remove this step.
+
 ## Procedure per tick (one language)
 1. Read this file; pick the first language in QUEUE not yet in DONE.
 2. WebSearch for that language's inflectional morphology / lemma examples (noun plural->singular,
