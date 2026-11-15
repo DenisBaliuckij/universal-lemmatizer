@@ -1,0 +1,12 @@
+# Malay (zsm) seed lexicon — surface_form<TAB>lemma (root / dictionary form).
+# Malay marks plural by full reduplication (buku-buku -> buku) and derives with affixes
+# (meN- with nasal assimilation: penyapu->sapu, menapis->tapis; ber-). Web-verified
+# (Wikipedia Malay grammar; Wiktionary Malay affixes).
+buku-buku	buku
+rumah-rumah	rumah
+memasak	masak
+belajar	ajar
+mengajar	ajar
+penyapu	sapu
+memanggil	panggil
+menapis	tapis
