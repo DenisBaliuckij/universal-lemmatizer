@@ -3,13 +3,6 @@
 Autonomous loop: expand per-language seed lexicons for rule-less languages by web-sourcing
 verified (form -> lemma) pairs, then self-test seed benefit on the GPU. Updated each tick.
 
-## Tick step 0 — finish the PDF overwrite (until done)
-The revised lemmatizer-survey PDF is staged at
-`C:\Repositories\langembed_skeleton\ЛАНС_обзор_лемматизаторов.ОБНОВЛЁННЫЙ.pdf` but the original
-`…\ЛАНС_обзор_лемматизаторов.pdf` was locked by an open viewer. Each tick, try to copy the staged
-sibling over the original (PowerShell `Copy-Item -Force`). If it still errors as locked, skip and
-retry next tick. Once it succeeds, delete the sibling and remove this step.
-
 ## Procedure per tick (one language)
 1. Read this file; pick the first language in QUEUE not yet in DONE.
 2. WebSearch for that language's inflectional morphology / lemma examples (noun plural->singular,
@@ -34,6 +27,9 @@ amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
 - zul (Zulu) — seeded 5/6 vs zero-shot 0/6 (+5)
 - TOTAL so far: seeded 18/23 (78%) vs zero-shot 10/23 (43%), +8 over 4 languages.
 - xho (Xhosa) — seed+gold written (web-verified Bantu class prefixes); pending next self-test.
+- hau (Hausa) — verified-only reduced set (5 seed / 3 gold; irregular plurals, UCLA grammar);
+  pending next self-test. [new langs since last self-test: xho, hau = 2; self-test due after the 3rd]
+- PDF overwrite COMPLETED this tick — revised survey now at the original path; sibling removed.
 
 ## SKIPPED
 - yor (Yoruba) — predominantly analytic: plurality marked by the free particle «àwọn», not by

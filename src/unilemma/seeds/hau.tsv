@@ -1,0 +1,8 @@
+# Hausa (hau) seed lexicon — surface_form(plural)<TAB>lemma(singular, dictionary form).
+# Hausa plurals are highly irregular (stem change / internal change), learned per word.
+# Verified-only set (UCLA Hausa grammar; limited web-verifiable pairs, so fewer than 8).
+mutane	mutum
+yara	yaro
+mata	mace
+gidaje	gida
+littattafai	littafi
