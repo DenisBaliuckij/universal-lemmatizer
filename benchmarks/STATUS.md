@@ -47,6 +47,13 @@ amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
   per-word verification I couldn't get, so per the no-fabrication rule it is skipped rather than
   guessed. (web-checked 2026-11-16; revisit with Wiktionary Ge'ez entries)
 
+- quz (Quechua) — SKIPPED: the reliable source (Wikipedia Cusco Quechua) gives a full
+  case/number table but all examples use a single noun (wasi); Verbs section is empty. Only
+  wasi + the pronoun plurals qankuna/paykuna were verifiable, so a held-out set would be
+  single-lemma/degenerate. -kuna plural is also fully regular (trivially stripped, ~0 expected
+  gain like Cebuano). Could not verify enough distinct lemmas without fabrication. (web-checked
+  2026-11-16; revisit with a Quechua dictionary / Wiktionary noun list)
+
 ## NOTES
 - Self-test harness: `benchmarks/eval_seeds.py`; results append to `benchmarks/results.tsv`
   and the host log `~/unilemma-lab/selftest.log`.

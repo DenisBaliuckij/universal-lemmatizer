@@ -1,0 +1,12 @@
+# Guarani (grn) seed lexicon — surface_form<TAB>lemma. Paraguayan Guaraní, Latin script.
+# Nouns pluralise with -kuéra (oral) / -nguéra (nasal). Verbs take subject person prefixes
+# a-/re-/o-/ja-/ro-/pe- on the root (aireal verbs insert -i-). Lemma = singular / verb root.
+# Web-verified (Swarthmore LING073 Guaraní grammar; -kuéra suffix per Wiktionary).
+jaguakuéra	jagua
+sapatukuéra	sapatu
+mitãnguéra	mitã
+kuñanguéra	kuña
+aguata	guata
+oguata	guata
+aipyvu	pyvu
+oipyvu	pyvu
