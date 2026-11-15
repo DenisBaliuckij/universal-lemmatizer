@@ -20,16 +20,21 @@ verified (form -> lemma) pairs, then self-test seed benefit on the GPU. Updated 
 hau (Hausa) · zsm (Malay) · ceb (Cebuano) · mlg (Malagasy) ·
 amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
 
-## DONE (seeded vs zero-shot, self-test 2026-11-15T21:52Z, 7 languages)
+## DONE (seeded vs zero-shot, self-test 2026-11-16T00:xxZ, 10 languages)
 - zul (Zulu)       — seeded 5/6 vs zero-shot 0/6 (+5)
 - xho (Xhosa)      — seeded 3/6 vs zero-shot 0/6 (+3)
 - zsm (Malay)      — seeded 5/6 vs zero-shot 2/6 (+3)
+- som (Somali)     — seeded 3/6 vs zero-shot 0/6 (+3)
 - swa (Swahili)    — seeded 4/6 vs zero-shot 2/6 (+2)
 - ind (Indonesian) — seeded 5/6 vs zero-shot 4/6 (+1)
-- tgl (Tagalog)    — seeded 4/5 vs zero-shot 4/5 (+0; one flip each way)
-- hau (Hausa)      — seeded 0/3 vs zero-shot 0/3 (+0; irregular/suppletive plurals don't
-  generalise from a few exemplars — an honest limit, not a seed-format problem)
-- **TOTAL: seeded 26/38 (68%) vs zero-shot 12/38 (32%), +14 over 7 languages.**
+- ceb (Cebuano)    — seeded 6/6 vs zero-shot 6/6 (+0; model already strips mi-/nag-/gi- perfectly)
+- tgl (Tagalog)    — seeded 4/5 vs zero-shot 4/5 (+0)
+- hau (Hausa)      — seeded 0/3 vs zero-shot 0/3 (+0; irregular/suppletive plurals don't generalise)
+- mlg (Malagasy)   — seeded 0/2 vs zero-shot 0/2 (+0; tiny held-out set, both tense forms missed)
+- **TOTAL: seeded 35/52 (67%) vs zero-shot 18/52 (35%), +17 over 10 languages.**
+- Pattern: biggest gains where zero-shot fails the morphology (Bantu class prefixes, Somali
+  allomorphy, Malay/Swahili affixation); ~0 where the model already handles it (Cebuano, Tagalog)
+  or the pattern is irregular/suppletive (Hausa) or the sample is tiny (Malagasy).
 - PDF overwrite COMPLETED earlier — revised survey at the original path; sibling removed.
 
 ## SKIPPED
