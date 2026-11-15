@@ -33,9 +33,14 @@ amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
 - PDF overwrite COMPLETED earlier — revised survey at the original path; sibling removed.
 
 ## SKIPPED
-- yor (Yoruba) — predominantly analytic: plurality marked by the free particle «àwọn», not by
+- yor (Yoruba) — predominantly analytic: plurality marked by the free particle «àwòn», not by
   affixes; "major word classes do not have inflectional properties" (Ajiboye; UD Yorùbá). Surface
   form ≈ lemma, so a seed lexicon has nothing to teach. (web-verified 2026-11-15)
+- amh (Amharic) — Ge'ez-script forms could not be web-verified at the needed precision: only
+  learner sites returned (Preply/Sublearn), no Wiktionary paradigm table reached, and
+  transliterations conflict (-očč vs -och). Producing exact native-script pairs would require
+  per-word verification I couldn't get, so per the no-fabrication rule it is skipped rather than
+  guessed. (web-checked 2026-11-16; revisit with Wiktionary Ge'ez entries)
 
 ## NOTES
 - Self-test harness: `benchmarks/eval_seeds.py`; results append to `benchmarks/results.tsv`
