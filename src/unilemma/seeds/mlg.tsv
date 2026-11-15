@@ -1,0 +1,9 @@
+# Malagasy (mlg) seed lexicon — surface_form<TAB>lemma (present actor-voice m- form; the
+# dictionary citation form). Tense inflection swaps the prefix's initial: present m-, past n-,
+# future h- (mihinana/nihinana/hihinana). Web-verified (Russian Wiktionary; Plateau Malagasy
+# grammar). Reduced verified-only set (few verbs had full web-verified paradigms).
+nihinana	mihinana
+hihinana	mihinana
+hanao	manao
+namaky	mamaky
+hamaky	mamaky
