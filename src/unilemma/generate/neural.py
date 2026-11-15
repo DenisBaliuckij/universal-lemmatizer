@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 
 from ..contract import TokenLemma
+from ..integration.seeds import SeedRepo
 
 
 class NeuralGenerator:
@@ -20,10 +21,23 @@ class NeuralGenerator:
         self.ontos = ontos
         self.llm = llm
         self.cfg = cfg
+        self.seeds = SeedRepo(cfg)
 
     @property
     def available(self) -> bool:
         return self.llm.available
+
+    def _exemplars(self, iso: str | None = None) -> list[tuple[str, str]]:
+        """Few-shot exemplars for the target language — ONLY its own seed lexicon.
+
+        Measured: same-language seeds roughly double accuracy; cross-lingual / same-family
+        exemplars regress the model. So with no seed we return nothing (zero-shot), never
+        exemplars from another language.
+        """
+        n = self.cfg.llm_fewshot
+        if not n or n <= 0:
+            return []
+        return list(self.seeds.pairs(iso))[:n]
 
     def _assemble(self, words, iso, name, donor_code):
         """Task-first prompt. The concrete lemmatization request and the word list lead and
@@ -47,13 +61,24 @@ class NeuralGenerator:
         ev = ("\n\n# Reference material (hints only — do not copy, describe, or output it)\n"
               + "\n\n".join(evidence)) if evidence else ""
 
+        exemplars = self._exemplars(iso)
+        ex_block = ""
+        if exemplars:
+            lines = "\n".join(f"{f} -> {lm}" for f, lm in exemplars)
+            ex_block = ("\n\n# Examples (surface form -> lemma). These show the kind of reduction "
+                        f"{lang} uses — follow the same pattern (an affix may be a prefix, suffix "
+                        "or infix, and a noun-class prefix may change rather than simply drop):\n"
+                        + lines)
+
         system = ("You are a computational morphologist. For each given surface word form in "
-                  f"{lang}, give its lemma (dictionary citation form). Respond with ONLY a JSON "
-                  "object mapping every given surface form (exactly as written) to its lemma "
-                  "string. No commentary, no extra keys, no surrounding text.")
+                  f"{lang}, give its lemma — the dictionary citation form — by reducing it the way "
+                  f"{lang} morphology works, as the examples show. Respond with ONLY a JSON object "
+                  "mapping every given surface form (exactly as written) to its lemma string. No "
+                  "commentary, no extra keys, no surrounding text.")
         user = (f"# Task\nLemmatize these {len(words)} {lang} word forms and return a JSON "
                 "object {form: lemma} with exactly one entry per form.\n\n"
-                '# Output format\n{"<surface form>": "<lemma>", ...}\n\n'
+                '# Output format\n{"<surface form>": "<lemma>", ...}'
+                f"{ex_block}\n\n"
                 f"# Word forms (iso639_3={iso or 'unknown'})\n"
                 f"{json.dumps(words, ensure_ascii=False)}"
                 f"{ev}")

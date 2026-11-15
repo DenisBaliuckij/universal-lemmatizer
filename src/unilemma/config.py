@@ -31,6 +31,9 @@ class Config:
     # bundled per-language sample corpora (<iso639_3>.txt) — the offline evidence the
     # interpretable detector matches against; an external corpus_path extends it.
     corpus_samples_path: Path = field(default_factory=lambda: Path(__file__).parent / "corpus_samples")
+    # per-language seed lexicons (<iso639_3>.tsv, form<TAB>lemma) — few-shot exemplars for the
+    # neural generator; same-language seeds lift quality, cross-lingual ones hurt, so only these.
+    seeds_path: Path = field(default_factory=lambda: _path("ULEMMA_SEEDS", Path(__file__).parent / "seeds"))
     # where generated/provisional grammars are written (own tier, kept apart from curated rules)
     generated_path: Path = field(default_factory=lambda: _path("ULEMMA_GENERATED", _REPOS / "universal-lemmatizer" / "generated-grammars"))
 
@@ -42,6 +45,8 @@ class Config:
     llm_timeout: float = field(default_factory=lambda: float(os.getenv("ULEMMA_LLM_TIMEOUT", "60")))
     # cap generated-answer length (num_predict/max_tokens) so a model can't run on past the timeout
     llm_max_tokens: int = field(default_factory=lambda: int(os.getenv("ULEMMA_LLM_MAX_TOKENS", "1024")))
+    # number of few-shot exemplars shown to the neural generator (0 disables); lifts small-model quality
+    llm_fewshot: int = field(default_factory=lambda: int(os.getenv("ULEMMA_LLM_FEWSHOT", "8")))
 
     # --- detection thresholds (open-set rejection, design section 3) ---
     lid_min_score: float = field(default_factory=lambda: float(os.getenv("ULEMMA_LID_MIN_SCORE", "0.015")))

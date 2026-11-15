@@ -1,0 +1,11 @@
+# Swahili (swa) seed lexicon — surface_form<TAB>lemma (dictionary citation form).
+# Few-shot exemplars for the neural generator. Swahili has no lingua-rules grammar, so
+# these demonstrate noun-class prefix reduction (wa-/vi-/mi-/ma- plural -> singular class).
+watu	mtu
+vitu	kitu
+vijana	kijana
+mikono	mkono
+majani	jani
+miji	mji
+walimu	mwalimu
+nchi	nchi
