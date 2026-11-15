@@ -29,7 +29,7 @@ def test_neural_generation_uses_backend_json(have_en, monkeypatch):
     ul = UniversalLemmatizer(cfg, lid="interpretable", generation="neural")
     # force the generation path and stub the model's JSON answer
     monkeypatch.setattr(ul.neural_gen.llm, "complete_json",
-                        lambda system, user: {"gatos": "gato", "casas": "casa"})
+                        lambda system, user, **k: {"gatos": "gato", "casas": "casa"})
     toks = ul.neural_gen.lemmatize(["gatos", "casas"], iso="spa", name="spanish", donor_code="en")
     assert [t.lemma for t in toks] == ["gato", "casa"]
     assert all(t.origin == "generated" for t in toks)

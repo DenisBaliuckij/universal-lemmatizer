@@ -20,7 +20,8 @@ class LLMClient:
     def available(self) -> bool:
         return bool(self.cfg.llm_url)
 
-    def complete(self, system: str, user: str, *, want_json: bool = False) -> str | None:
+    def complete(self, system: str, user: str, *, want_json: bool = False,
+                 max_tokens: int | None = None) -> str | None:
         if not self.available:
             return None
         headers = {"Content-Type": "application/json"}
@@ -33,6 +34,9 @@ class LLMClient:
             "temperature": 0,
             "stream": False,
         }
+        tok = max_tokens if max_tokens is not None else self.cfg.llm_max_tokens
+        if tok:
+            body["max_tokens"] = tok           # bound latency/output (num_predict)
         if want_json:
             body["response_format"] = {"type": "json_object"}
         try:
@@ -43,8 +47,8 @@ class LLMClient:
         except Exception:  # noqa: BLE001 — any failure => "no answer", caller degrades
             return None
 
-    def complete_json(self, system: str, user: str) -> dict | None:
-        raw = self.complete(system, user, want_json=True)
+    def complete_json(self, system: str, user: str, *, max_tokens: int | None = None) -> dict | None:
+        raw = self.complete(system, user, want_json=True, max_tokens=max_tokens)
         if not raw:
             return None
         try:

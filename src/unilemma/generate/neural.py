@@ -26,22 +26,37 @@ class NeuralGenerator:
         return self.llm.available
 
     def _assemble(self, words, iso, name, donor_code):
-        parts = [self.prompts.lemmatization_prompt(name) or self.prompts.generic_building_prompt()]
-        morph = self.ontos.general_morphology()
+        """Task-first prompt. The concrete lemmatization request and the word list lead and
+        dominate; the artifacts (ontology morphology, the language's building notes, donor
+        lemmas) follow as *short, clearly subordinate* reference excerpts. Earlier versions
+        led with the uncapped building prompt, which steers a small model to emit an ontology
+        spec instead of lemmas, so each block is capped and explicitly marked reference-only.
+        """
+        lang = name or iso or "the given language"
+        evidence = []
+        morph = self.ontos.general_morphology(max_chars=600)
         if morph:
-            parts.append(f"\n\n# Linguistic ontology (morphology)\n{morph}")
-        lo = self.ontos.language_ontology(iso)
-        if lo:
-            parts.append(f"\n\n# Language ontology meta\n{json.dumps(lo.get('meta', {}), ensure_ascii=False)}")
+            evidence.append(f"## Morphology ontology\n{morph}")
+        guide = self.prompts.lemmatization_prompt(name)
+        if guide:
+            evidence.append(f"## Notes for {lang} (excerpt)\n{guide.strip()[:800]}")
         if donor_code and donor_code in self.repo.languages():
-            sample = [f"{lm}" for lm in list(self.repo.lemmas(donor_code))[:20]]
-            parts.append(f"\n\n# Donor template grammar: {donor_code} (sample lemmas)\n{', '.join(sample)}")
-        system = ("You are a computational morphologist building a lemmatizer. Use the ontology and "
-                  "template evidence. Respond ONLY with a JSON object mapping each surface form to its "
-                  "lemma (dictionary citation form).")
-        user = ("".join(parts) +
-                f"\n\n# Language\niso639_3={iso or 'unknown'} name={name or 'unknown'}"
-                f"\n\n# Lemmatize these surface forms\n{json.dumps(words, ensure_ascii=False)}")
+            sample = list(self.repo.lemmas(donor_code))[:15]
+            if sample:
+                evidence.append(f"## Example lemmas from related language {donor_code}\n{', '.join(sample)}")
+        ev = ("\n\n# Reference material (hints only — do not copy, describe, or output it)\n"
+              + "\n\n".join(evidence)) if evidence else ""
+
+        system = ("You are a computational morphologist. For each given surface word form in "
+                  f"{lang}, give its lemma (dictionary citation form). Respond with ONLY a JSON "
+                  "object mapping every given surface form (exactly as written) to its lemma "
+                  "string. No commentary, no extra keys, no surrounding text.")
+        user = (f"# Task\nLemmatize these {len(words)} {lang} word forms and return a JSON "
+                "object {form: lemma} with exactly one entry per form.\n\n"
+                '# Output format\n{"<surface form>": "<lemma>", ...}\n\n'
+                f"# Word forms (iso639_3={iso or 'unknown'})\n"
+                f"{json.dumps(words, ensure_ascii=False)}"
+                f"{ev}")
         return system, user
 
     def lemmatize(self, words: list[str], *, iso: str | None, name: str | None,
@@ -49,7 +64,7 @@ class NeuralGenerator:
         if not self.llm.available:
             return None
         system, user = self._assemble(words, iso, name, donor_code)
-        mapping = self.llm.complete_json(system, user)
+        mapping = self.llm.complete_json(system, user, max_tokens=self.cfg.llm_max_tokens)
         if not isinstance(mapping, dict):
             return None
         out = []

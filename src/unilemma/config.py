@@ -36,9 +36,12 @@ class Config:
 
     # --- neural backend (OpenAI-compatible; e.g. the lab GPU LLM). Optional. ---
     llm_url: str | None = field(default_factory=lambda: os.getenv("ULEMMA_LLM_URL"))
-    llm_model: str = field(default_factory=lambda: os.getenv("ULEMMA_LLM_MODEL", "qwen3:8b"))
+    # default model = the one deployed on the lab GPU (corpus-host); override via env
+    llm_model: str = field(default_factory=lambda: os.getenv("ULEMMA_LLM_MODEL", "qwen3:4b-instruct-2507-q4_K_M"))
     llm_api_key: str | None = field(default_factory=lambda: os.getenv("ULEMMA_LLM_API_KEY"))
     llm_timeout: float = field(default_factory=lambda: float(os.getenv("ULEMMA_LLM_TIMEOUT", "60")))
+    # cap generated-answer length (num_predict/max_tokens) so a model can't run on past the timeout
+    llm_max_tokens: int = field(default_factory=lambda: int(os.getenv("ULEMMA_LLM_MAX_TOKENS", "1024")))
 
     # --- detection thresholds (open-set rejection, design section 3) ---
     lid_min_score: float = field(default_factory=lambda: float(os.getenv("ULEMMA_LID_MIN_SCORE", "0.015")))

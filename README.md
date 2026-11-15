@@ -66,11 +66,19 @@ python -m unilemma.cli --hint ru "..."
 python -m unilemma.cli --lid neural --generate neural "..."   # needs ULEMMA_LLM_URL
 ```
 
-Point the neural variants at the lab GPU LLM (data stays on-site):
+Point the neural variants at the lab GPU LLM (data stays inside the HSE network).
+Run this **on corpus-host**, where the GPU endpoint is localhost; `scripts/lab-gpu.env`
+holds the ready values:
 
 ```bash
-set ULEMMA_LLM_URL=http://127.0.0.1:11434/v1
-set ULEMMA_LLM_MODEL=qwen3:8b
+set -a; . scripts/lab-gpu.env; set +a      # ULEMMA_LLM_URL + model (qwen3:4b-instruct-2507)
+python -m unilemma.cli --lid neural "The children were playing."
+```
+
+Live smoke tests for the neural paths run only when `ULEMMA_LLM_URL` is set:
+
+```bash
+PYTHONPATH=src python -m pytest tests/test_neural_live.py -v
 ```
 
 ## Output contract (one shape for every tier)
