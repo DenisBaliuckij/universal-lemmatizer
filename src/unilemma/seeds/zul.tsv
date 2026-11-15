@@ -1,0 +1,11 @@
+# Zulu (zul) seed lexicon — surface_form<TAB>lemma (singular, dictionary form).
+# Demonstrates noun-class PREFIX substitution for plural->singular (class 2->1 aba-/umu-,
+# 10->9 izin-/in-, 6->9 ama-/in-, 4->3 imi-/um-). Web-verified (Wiktionary; Zulu grammar).
+abantu	umuntu
+izinja	inja
+izindlu	indlu
+amadoda	indoda
+abafana	umfana
+imisebenzi	umsebenzi
+izintombi	intombi
+abelungu	umlungu

@@ -1,0 +1,12 @@
+# Indonesian (ind) seed lexicon — surface_form<TAB>lemma (root / dictionary form).
+# Indonesian lemmatization reduces affixed forms to the root word. Shows meN- prefix
+# assimilation (with initial-consonant restoration: menyapu->sapu, menulis->tulis),
+# ber- prefix, and -an nominalisation. Web-verified (ACL U08-1018; BINUS; Nazief-Adriani).
+membaca	baca
+menyapu	sapu
+membuat	buat
+berlari	lari
+bermain	main
+makanan	makan
+menulis	tulis
+mengambil	ambil
