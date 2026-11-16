@@ -142,6 +142,7 @@ bnj
 bnl
 bnn
 bnp
+bnt
 boa
 bod
 boe
@@ -953,6 +954,7 @@ sjw
 skr
 sku
 skv
+sla
 slk
 sll
 sln

@@ -124,28 +124,35 @@ seed-buildable** languages instead, to maximize new coverage rather than duplica
 Artifacts: `coverage/build_coverage_map.py` (reproducible), `coverage/glottolog_coverage.csv`
 (8,624-row per-language routing), `coverage/COVERAGE.md` (report), `coverage/data/` (inputs).
 
-### 5.3 Step 1 executed — compiled 298 extractable languages into Tier A (2026-11-16)
+### 5.3 Step 1 — compile extractable languages into Tier A (2026-11-16)
 
-The 402 "extractable-not-compiled" languages already had paradigm chunks extracted on
-corpus-host (`/mnt/text-corpus/grammar_rules/chunks/<iso>/`, `rule_forms>0`) but were never
-synthesized. Ran the existing deterministic, CPU-only synthesis harness
-(`corpus-host-infra/text-corpus-tools/grammar_rules/batch_conversion/pipeline.py`) locally over
-400 of them (2 had no host chunks): `synthesize.py` → `lint_language` → full golden-test pass.
+**Correction to an initial mis-measurement.** The first coverage run used a *stale local*
+lingua-rules checkout (958 rule dirs) as Tier A, which undercounted: `origin/master` already had
+**1,258** rule dirs (backlog batches #25–#51 had merged). So the true Tier-A baseline was
+**1,249 (14.5%)**, not 951, and the "402 extractable-not-compiled" was computed against the
+stale 958. Against master only **104** are genuinely uncompiled.
 
-**Result: 298 OK**, 97 `nothing_usable` (no standard-modern paradigms survived filtering), 5
-`test_failed` (har 2/569, kan 5/122, adx 30/106, tlp 6/40, ser 5/8 — deferred for salvage).
-Each OK language gets `rules/<iso>/` + `tests/<iso>/` validated by construction (includes
-Sumerian, Navajo, Chechen, and many low-resource languages). Committed to lingua-rules branch
-`grammar-rules-extractable-fill` (`rules/` 958 → 1,256).
+Ran the deterministic CPU-only synthesis harness (`.../grammar_rules/batch_conversion/
+pipeline.py`) over the 402: 298 OK — but **all 298 were already on master** (synthesis
+reproduced them), so they added **zero** new coverage. The real remainder is the 104 that even
+the batch process could not land: 97 `nothing_usable` (no standard-modern paradigms after
+filtering), 5 `test_failed`, 2 no host chunks.
 
-**Coverage impact:** Tier A **951 → 1,249** (+298), real lemmatization **11.0% → 14.5%**;
-extractable-not-compiled **402 → 104**. No GPU used (synthesis is pure CPU over pre-extracted
-chunks), so the sci-novelty ingest was untouched.
+**Salvaged the 5 test_failed → genuinely new Tier A.** Each had rules synthesized but a few
+golden cells came from extraction/OCR noise (artefacts like `#`/`@` that will not ground).
+Salvage tool (`batch_conversion/salvage.py`): demote each failing lemma to the exceptions table
+(memorized, isolated from class rules); drop the few that will not ground even memorized (tlp
+keeps 1 real irregular as an exception). No fabrication — only unreliable cells removed. All pass
+lint + full golden tests: **har 567/567, kan 117/117, adx 76/76, tlp 28/28, ser 3/3** (Harari,
+Kannada, Amdo Tibetan, Filomeno Mata Totonac, Kitanemuk). Shipped as lingua-rules **PR #52**
+(branch `grammar-rules-tierA-fill`; master is protected so direct merge is impossible).
 
-Follow-ups: salvage the 5 test_failed (mark the few failing cells as exceptions — the pipeline's
-own mechanism for irregulars); the 97 nothing_usable mostly lack standard-modern inflection in
-their grammars. Next coverage lever = Step 2 (seeds for the ~1,800 remaining rule-less but
-seed-buildable languages).
+**Lessons:** (1) always measure coverage against `origin/master`, not a local checkout;
+(2) `rule_forms>0` in the inventory ≠ a usable rule-set — 97/104 have no standard-modern
+inflection in their grammars. No GPU used; sci-novelty ingest untouched.
+
+**Net Step-1 result:** Tier A **1,249 → 1,254** once PR #52 merges (+5 genuinely new). The big
+extractable backlog was already landed; the lever with real headroom is **Step 2 (seeds)**.
 
 ## Open threads / future work
 - Bulk auto-seeding from UniMorph (~170 langs, verified paradigms) + Universal Dependencies

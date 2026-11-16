@@ -87,7 +87,7 @@ First 40 — have on-host grammar/dictionary data, so seeds are buildable locall
 
 Coverage is matched on Glottolog's ISO 639-3 assignments (individual-language codes). Some capability codes use **macrolanguage** or historical codes Glottolog does not carry, so they currently match no languoid and are **undercounted**:
 - Seed codes unmatched: 3 (grn, mlg, swa) — e.g. swa→swh, grn→gug/gun, mlg→plt.
-- Rule codes unmatched: 2 (ota, srd) — e.g. ota = Ottoman Turkish (historical).
+- Rule codes unmatched: 4 (bnt, ota, sla, srd) — e.g. ota = Ottoman Turkish (historical).
 - FLORES-200 codes unmatched: 14 (ajp, bos, est, grn, hrv, kon, ltg, lvs, nno, nob, srd, srp, twi, zho).
 A macrolanguage↔individual normalization layer (SIL ISO-639-3 macrolanguage table) is the fix; it would credit these to their Glottolog member languoids. Headline shares are unaffected (handful of codes), but Tier B is distorted: **11 seed lexicons exist; only the 2 with individual codes (ind, zsm) are credited here.**
 
