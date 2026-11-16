@@ -253,9 +253,25 @@ consistent with the kaikki tail being hard zero-shot. Independent third confirma
 UD ≈1.83×, kaikki ≈2.7×) that verified gold seeds transfer the effect across sources, scripts and
 families. Prior UD run preserved as `benchmarks/results_ud.tsv`.
 
+### 6. Productization (2026-11-16)
+
+The research scaffold is now usable software: a `unilemma` CLI (`--file/--out`, formats
+text/tsv/lemmas/conll/json) and a one-import library API (`unilemma.lemmatize`,
+`unilemma.lemmatize_pairs`) over the same pipeline, so lemmatizing a corpus is one command or
+one call. The neural path routes to **any** OpenAI-compatible endpoint via env
+(`ULEMMA_LLM_URL`/`ULEMMA_LLM_MODEL`) — pointing it at a stronger GPU model is the measured
+accuracy lever (no code change). CI (`.gitlab-ci.yml`) runs the suite (43 tests) on each push.
+
+**Cross-source combination (null result).** `tools/combine_seed_sources.py` unions evidence
+across the UniMorph/UD/kaikki caches for rule-less, not-yet-seeded languages. Over the
+UniMorph+UD caches it produced only the four code-switching treebanks the single-source
+harvesters already exclude (qtd/qti/qaf/pcm) → **zero valid new languages**. The per-source
+harvests already captured the available monolingual signal; the tool remains for future caches.
+
 ## Open threads / future work
-- UniMorph + UD + kaikki now harvested (Tier B 241). Next scale sources are noisier still (per-edition
-  Wiktextract for non-English glosses; the 20 TB corpus auto-seed below).
+- UniMorph + UD + kaikki now harvested (Tier B 241); cross-source union adds nothing valid.
+  Next scale sources are noisier still (per-edition Wiktextract for non-English glosses; the
+  20 TB corpus auto-seed below).
 - UD/kaikki historical & unmatched codes (pro, axm, cpg, qpm, xpg, rsk, xnt, mga…) have seeds but no
   Glottolog row to credit — extend the normalization layer.
 - ~~Re-run the GPU self-test over the 46 UD seeds~~ DONE 2026-11-16: zero-shot 17% → seeded 31%
