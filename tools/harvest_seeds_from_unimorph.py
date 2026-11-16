@@ -76,6 +76,8 @@ def wordlike(tok: str) -> bool:
 def usable(form: str, lemma: str, min_lemma_letters: int = 3) -> bool:
     if not form or not lemma or form == lemma:
         return False
+    if form.lower() == lemma.lower():          # differ only in case = not morphology (sentence-initial)
+        return False
     if NOISE.search(form) or NOISE.search(lemma):
         return False
     if any(c in form or c in lemma for c in "<>_=~-"):  # markup, morpheme boundaries, affix entries (-suffix)
