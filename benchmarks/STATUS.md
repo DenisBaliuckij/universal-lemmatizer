@@ -1,7 +1,38 @@
 # Overnight seed-expansion run — STATUS
 
 Autonomous loop: expand per-language seed lexicons for rule-less languages by web-sourcing
-verified (form -> lemma) pairs, then self-test seed benefit on the GPU. Updated each tick.
+verified (form -> lemma) pairs, then self-test seed benefit on the GPU. **COMPLETE — loop stopped.**
+
+## FINAL SUMMARY (self-test 2026-11-16, qwen3-4b lab GPU)
+
+11 rule-less languages seeded; held-out gold is disjoint from each seed (different words).
+
+| Language | seed | gold | zero-shot | seeded | Δ |
+|----------|-----:|-----:|:---------:|:------:|:--:|
+| Zulu (zul)       | 8 | 6 | 0/6  | 5/6 | **+5** |
+| Xhosa (xho)      | 8 | 6 | 0/6  | 3/6 | **+3** |
+| Malay (zsm)      | 8 | 6 | 2/6  | 5/6 | **+3** |
+| Guarani (grn)    | 8 | 5 | 0/5  | 3/5 | **+3** |
+| Swahili (swa)    | 8 | 6 | 2/6  | 4/6 | **+2** |
+| Somali (som)     | 8 | 6 | 1/6  | 3/6 | **+2** |
+| Indonesian (ind) | 8 | 6 | 4/6  | 5/6 | **+1** |
+| Cebuano (ceb)    | 8 | 6 | 6/6  | 6/6 | +0 (already 100% zero-shot) |
+| Tagalog (tgl)    | 5 | 5 | 4/5  | 4/5 | +0 (already high) |
+| Hausa (hau)      | 5 | 3 | 0/3  | 0/3 | +0 (irregular/suppletive plurals) |
+| Malagasy (mlg)   | 5 | 2 | 0/2  | 0/2 | +0 (tiny held-out set) |
+| **TOTAL** | | **57** | **19/57 (33%)** | **38/57 (67%)** | **+19** |
+
+Skipped (never fabricate morphology):
+- **Yoruba (yor)** — analytic; plural = free particle «àwòn», no inflection (form ≈ lemma).
+- **Amharic (amh)** — Ge'ez-script forms not web-verifiable at precision (conflicting translits).
+- **Quechua (quz)** — only a single-lemma (wasi) paradigm verifiable; -kuna fully regular.
+
+**Key finding:** same-language seed exemplars roughly **double** generation accuracy (33% → 67%).
+Gains concentrate where zero-shot *fails* the morphology (Bantu noun-class prefixes, Somali
+allomorphy, Malay/Swahili/Guarani affixation). They are ~0 where the model already handles the
+language (Cebuano, Tagalog), where the pattern is irregular/suppletive (Hausa), or where the
+held-out sample is too small (Malagasy). Cross-lingual exemplars were shown earlier to *hurt*, so
+seeds stay strictly same-language. Residual errors include occasional seed-lemma hallucination.
 
 ## Procedure per tick (one language)
 1. Read this file; pick the first language in QUEUE not yet in DONE.
@@ -20,21 +51,11 @@ verified (form -> lemma) pairs, then self-test seed benefit on the GPU. Updated 
 hau (Hausa) · zsm (Malay) · ceb (Cebuano) · mlg (Malagasy) ·
 amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
 
-## DONE (seeded vs zero-shot, self-test 2026-11-16T00:xxZ, 10 languages)
-- zul (Zulu)       — seeded 5/6 vs zero-shot 0/6 (+5)
-- xho (Xhosa)      — seeded 3/6 vs zero-shot 0/6 (+3)
-- zsm (Malay)      — seeded 5/6 vs zero-shot 2/6 (+3)
-- som (Somali)     — seeded 3/6 vs zero-shot 0/6 (+3)
-- swa (Swahili)    — seeded 4/6 vs zero-shot 2/6 (+2)
-- ind (Indonesian) — seeded 5/6 vs zero-shot 4/6 (+1)
-- ceb (Cebuano)    — seeded 6/6 vs zero-shot 6/6 (+0; model already strips mi-/nag-/gi- perfectly)
-- tgl (Tagalog)    — seeded 4/5 vs zero-shot 4/5 (+0)
-- hau (Hausa)      — seeded 0/3 vs zero-shot 0/3 (+0; irregular/suppletive plurals don't generalise)
-- mlg (Malagasy)   — seeded 0/2 vs zero-shot 0/2 (+0; tiny held-out set, both tense forms missed)
-- **TOTAL: seeded 35/52 (67%) vs zero-shot 18/52 (35%), +17 over 10 languages.**
-- Pattern: biggest gains where zero-shot fails the morphology (Bantu class prefixes, Somali
-  allomorphy, Malay/Swahili affixation); ~0 where the model already handles it (Cebuano, Tagalog)
-  or the pattern is irregular/suppletive (Hausa) or the sample is tiny (Malagasy).
+## DONE (final self-test 2026-11-16, 11 languages) — see FINAL SUMMARY table above
+- zul 0/6→5/6 (+5) · xho 0/6→3/6 (+3) · zsm 2/6→5/6 (+3) · grn 0/5→3/5 (+3) · swa 2/6→4/6 (+2) ·
+  som 1/6→3/6 (+2) · ind 4/6→5/6 (+1) · ceb 6/6→6/6 (+0) · tgl 4/5→4/5 (+0) · hau 0/3→0/3 (+0) ·
+  mlg 0/2→0/2 (+0)
+- **TOTAL: seeded 38/57 (67%) vs zero-shot 19/57 (33%), +19 over 11 languages.**
 - PDF overwrite COMPLETED earlier — revised survey at the original path; sibling removed.
 
 ## SKIPPED
