@@ -189,15 +189,44 @@ csv/json/re) → runs directly with host `python3`, no pip, no container needed.
 locally (closed classes, digits, multiword, script mismatch all dropped; participles/adjectives
 kept; 8/6 disjoint split verified).
 
-Run on corpus-host (reaches github): `python3 harvest_seeds_from_unimorph.py tierA_iso3.txt
-out_seeds out_gold --cache unimorph_cache --names /home/s939/glottolog/glottolog_languages.csv`.
-Candidates land in a staging dir for quality review before promotion to `src/unilemma/seeds/`
-+ `benchmarks/gold/`, then a GPU self-test (`benchmarks/eval_seeds.py`) proves seeded vs
-zero-shot lift, same as the overnight web-seed loop.
+Quality review of the first run caught and fixed four contamination classes (abbreviation
+declensions, UniMorph's Kyrgyz Latin+Cyrillic homoglyph corruption, ambiguous forms, multiword
+leaks); added filters for intra-token script mixing, abbreviations/acronyms, and case-only pairs.
+**65 rule-less UniMorph languages, 63 promoted** (oci/mlg kept from Step 2). Tier B **7 → 51**.
+
+### 5.6 Macrolanguage normalization + UD + measured lift (2026-11-16)
+
+**Macrolanguage normalization.** UniMorph (and much NLP data) keys by ISO 639-3 *macrolanguage*
+codes; Glottolog and lingua-rules use the *individual* code, so 22 seeds (Estonian, Persian,
+Azerbaijani, Oromo, Pashto, Uzbek, Aymara, Haida, Arabic, Swahili…) went uncredited.
+`src/unilemma/seeds/_macro_aliases.tsv` (one source of truth, resolved empirically against
+Glottolog) maps individual→macro; `SeedRepo` reuses a macro seed for the individual code at
+runtime, and `build_coverage_map` credits the individual languoid. 8 point at rule-less languoids
+→ Tier B **51 → 59**; the other 10 map to already-Tier-A languages (redundant, alias kept correct).
+
+**Step 4 — Universal Dependencies.** `tools/harvest_seeds_from_ud.py` mines gold (form, lemma) from
+UD CoNLL-U treebanks (open-class UPOS), reusing the UniMorph filters. UD language→ISO via UD's own
+`codes_and_flags.yaml` (parsed without a YAML lib); repo list via GitHub API, `.conllu` via raw
+URLs (not API-rate-limited). Excluded code-switching / translation treebanks whose "lemma" is
+another language (Naija→English, Turkish-German, Turkish-English, Maghrebi-Arabic→French glosses)
+and isolating Vietnamese (case-only "pairs"). **46 net-new languages** (Croatian, Serbian, Old
+Georgian, Javanese, Moksha, Sicilian, Middle Armenian, Old Occitan, Bambara, Nepali, Odia, Veps,
+Livvi, Zazaki, S. Kurdish, Prakrit, many indigenous American/Tupí). Tier B **59 → 94** (living 84);
+A+B+C real **15.2% → 16.1%**.
+
+**Measured lift (GPU self-test, benchmarks/eval_seeds.py, qwen3-4b, lemma-disjoint held-out gold):**
+**zero-shot 25% → seeded 51% (roughly double; +93/367 over ~64 languages)** — confirms UniMorph/UD
+gold seeds transfer the overnight-loop finding at scale. Lift concentrates where the model fails the
+morphology zero-shot (e.g. Oromo 0→3/6); neutral where it is already right (Nynorsk/Bokmål) or the
+script is very hard (tonal Amuzgo/Otomi 0→0). Per-language table in `benchmarks/results.tsv`.
 
 ## Open threads / future work
-- Bulk auto-seeding from UniMorph (~170 langs, verified paradigms) + Universal Dependencies
-  (~150 langs, gold lemmas) + kaikki/Wiktextract (thousands, noisier) — all reachable from host.
+- UniMorph + UD now harvested (Tier B 94). Next external source for more scale: kaikki/Wiktextract
+  (thousands of languages, noisier) — reachable from host; would need stricter filtering.
+- UD historical/unmatched codes (pro, axm, cpg, qpm, xpg…) have seeds but no Glottolog row to
+  credit — extend the normalization layer.
+- Re-run the GPU self-test over the 46 UD seeds (the first run covered the 80 UniMorph+earlier
+  seeds); prune any language where the 4B model shows no lift.
 - Auto-seed from the 20 TB corpus + local dictionaries for languages with local data.
 - Bigger GPU model for the neural path; residual errors (seed-lemma hallucination, invariant
   over-strip, suppletive plurals).
