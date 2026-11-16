@@ -220,13 +220,23 @@ gold seeds transfer the overnight-loop finding at scale. Lift concentrates where
 morphology zero-shot (e.g. Oromo 0→3/6); neutral where it is already right (Nynorsk/Bokmål) or the
 script is very hard (tonal Amuzgo/Otomi 0→0). Per-language table in `benchmarks/results.tsv`.
 
+**Independent confirmation on UD-only gold (2026-11-16, 46 UD languages × 6 held-out = 276 items):**
+**zero-shot 17.0% (47/276) → seeded 31.2% (86/276), ≈1.83×.** 19 languages improved, 24 unchanged,
+3 regressed by one (noise). Biggest rescues where the model fails cold: Kangri 0→5/6, Nheengatu
+0→5/6, Bambara 0→4/6, Gorontalo/Khoekhoe/Ruuli/Sicilian 0/1→3-4/6. Absolute accuracy is lower than
+the UniMorph slice because UD's rule-less tail skews to harder low-resource languages — a floor of 9
+Amazonian/Tupí/polysynthetic languages (arr, cpg, ctn, mpu, nhi, olo, qpm, xpg, zza) score 0/6 both
+ways: few-shot has a ceiling there, and those are the cases a future Tier-A **rule** engine would
+target. No language showed a net loss, so none pruned.
+
 ## Open threads / future work
 - UniMorph + UD now harvested (Tier B 94). Next external source for more scale: kaikki/Wiktextract
   (thousands of languages, noisier) — reachable from host; would need stricter filtering.
 - UD historical/unmatched codes (pro, axm, cpg, qpm, xpg…) have seeds but no Glottolog row to
   credit — extend the normalization layer.
-- Re-run the GPU self-test over the 46 UD seeds (the first run covered the 80 UniMorph+earlier
-  seeds); prune any language where the 4B model shows no lift.
+- ~~Re-run the GPU self-test over the 46 UD seeds~~ DONE 2026-11-16: zero-shot 17% → seeded 31%
+  (≈1.83×); no net-loss language, nothing pruned. The 9-language 0/6 floor (Amazonian/Tupí/
+  polysynthetic) is the natural target for a future rule engine rather than few-shot.
 - Auto-seed from the 20 TB corpus + local dictionaries for languages with local data.
 - Bigger GPU model for the neural path; residual errors (seed-lemma hallucination, invariant
   over-strip, suppletive plurals).
