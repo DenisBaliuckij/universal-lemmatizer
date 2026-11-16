@@ -177,6 +177,24 @@ clean `(form,lemma)` inflection pairs exist.
 both reachable from the host. That is the deferred bulk-sourcing option and the recommended next
 step for scaling Tier B beyond a handful.
 
+### 5.5 Step 3 — seeds from UniMorph (external verified source) (2026-11-16)
+
+`tools/harvest_seeds_from_unimorph.py` fetches UniMorph (one GitHub repo per language, keyed by
+ISO 639-3, gold `lemma<TAB>form<TAB>MSD` triples) and, for every **rule-less** language (not in
+`coverage/data/tierA_iso3.txt`), emits a seed lexicon + a held-out gold set. Same open-class /
+noise / script filters as Step 2, plus a methodology upgrade: a **lemma-disjoint** seed↔gold
+split — the eight seed exemplars and the six gold items come from *different* lemmas, so the
+self-test measures generalization to unseen words, not form memorization. Stdlib only (urllib/
+csv/json/re) → runs directly with host `python3`, no pip, no container needed. Parser unit-tested
+locally (closed classes, digits, multiword, script mismatch all dropped; participles/adjectives
+kept; 8/6 disjoint split verified).
+
+Run on corpus-host (reaches github): `python3 harvest_seeds_from_unimorph.py tierA_iso3.txt
+out_seeds out_gold --cache unimorph_cache --names /home/s939/glottolog/glottolog_languages.csv`.
+Candidates land in a staging dir for quality review before promotion to `src/unilemma/seeds/`
++ `benchmarks/gold/`, then a GPU self-test (`benchmarks/eval_seeds.py`) proves seeded vs
+zero-shot lift, same as the overnight web-seed loop.
+
 ## Open threads / future work
 - Bulk auto-seeding from UniMorph (~170 langs, verified paradigms) + Universal Dependencies
   (~150 langs, gold lemmas) + kaikki/Wiktextract (thousands, noisier) — all reachable from host.

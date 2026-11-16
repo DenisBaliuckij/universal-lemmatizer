@@ -9,31 +9,31 @@ Tiers: **A** rule-based (deterministic, inverts lingua-rules) · **B** seed few-
 | Tier | All languages | % | Living only | % (living) |
 |------|--------------:|---|------------:|-----------:|
 | A rule-based | 1,254 | 14.5% | 1,116 | 15.1% |
-| B seed few-shot | 7 | 0.1% | 5 | 0.1% |
-| C zero-shot (est.) | 54 | 0.6% | 53 | 0.7% |
-| D fallback | 7,309 | 84.8% | 6,216 | 84.1% |
-| **A+B (real lemmatization)** | **1,261** | **14.6%** | **1,121** | **15.2%** |
-| **A+B+C (some capability)** | **1,315** | **15.2%** | **1,174** | **15.9%** |
+| B seed few-shot | 51 | 0.6% | 44 | 0.6% |
+| C zero-shot (est.) | 45 | 0.5% | 45 | 0.6% |
+| D fallback | 7,274 | 84.3% | 6,185 | 83.7% |
+| **A+B (real lemmatization)** | **1,305** | **15.1%** | **1,160** | **15.7%** |
+| **A+B+C (some capability)** | **1,350** | **15.7%** | **1,205** | **16.3%** |
 
 ## Gap analysis — fillable vs dark
 
 - **Rules extractable but not yet compiled into lingua-rules:** 99 languages have `rule_forms>0` in the local inventory but no committed `.lp` rules → **Tier-A candidates** (upgrade path).
-- **Seed-buildable gaps:** 1,792 languages in Tier C/D have local structured morphology (grammar files / dictionary / extracted rule forms) → **seeds could be built from on-host data without web search.**
-  - of which Tier D (no capability today): 1,752
-  - of which Tier C (would upgrade zero-shot→measured): 40
-- **Dark long tail:** 5,557 Tier-D languages with *no* local morphology and not in FLORES-200 — genuinely resourceless (many extinct/unwritten); these rely on the fallback.
+- **Seed-buildable gaps:** 1,754 languages in Tier C/D have local structured morphology (grammar files / dictionary / extracted rule forms) → **seeds could be built from on-host data without web search.**
+  - of which Tier D (no capability today): 1,723
+  - of which Tier C (would upgrade zero-shot→measured): 31
+- **Dark long tail:** 5,551 Tier-D languages with *no* local morphology and not in FLORES-200 — genuinely resourceless (many extinct/unwritten); these rely on the fallback.
 - Note: 7 seed language(s) also have rules (routed to A; seed is redundant there).
 
 ## By macroarea (tier counts)
 
 | Macroarea | A | B | C | D | Total |
 |-----------|--:|--:|--:|--:|------:|
-| Africa | 266 | 1 | 18 | 2090 | 2375 |
-| Papunesia | 289 | 1 | 7 | 1927 | 2224 |
-| Eurasia | 369 | 3 | 26 | 1632 | 2030 |
-| North America | 157 | 2 | 0 | 636 | 795 |
-| South America | 99 | 0 | 3 | 616 | 718 |
-| Australia | 71 | 0 | 0 | 318 | 389 |
+| Africa | 266 | 5 | 16 | 2088 | 2375 |
+| Papunesia | 289 | 3 | 7 | 1925 | 2224 |
+| Eurasia | 369 | 27 | 19 | 1615 | 2030 |
+| North America | 157 | 11 | 0 | 627 | 795 |
+| South America | 99 | 3 | 3 | 613 | 718 |
+| Australia | 71 | 2 | 0 | 316 | 389 |
 | (unknown) | 3 | 0 | 0 | 90 | 93 |
 
 ## Top seed-buildable targets (living, Tier C/D, ranked by local material)
@@ -61,7 +61,6 @@ First 40 — have on-host grammar/dictionary data, so seeds are buildable locall
 | Chipaya | cap | South America | D | 36 | 17 | — |
 | Suabo | szp | Papunesia | D | 35 | 0 | — |
 | Zoogocho Zapotec | zpq | North America | D | 34 | 10 | — |
-| Southern Sotho | sot | Africa | C | 34 | 5 | — |
 | Tindi | tin | Eurasia | D | 34 | 0 | — |
 | 'Are'are | alu | Papunesia | D | 33 | 0 | — |
 | Mingrelian | xmf | Eurasia | D | 32 | 25 | — |
@@ -82,11 +81,12 @@ First 40 — have on-host grammar/dictionary data, so seeds are buildable locall
 | Worodougou | jud | Africa | D | 23 | 1 | — |
 | Lakkia | lbc | Eurasia | D | 23 | 0 | — |
 | Yapese | yap | Papunesia | D | 22 | 4 | — |
+| Ebang | hbn | Africa | D | 22 | 1 | — |
 
 ## Caveats — ISO 639-3 code normalization required
 
 Coverage is matched on Glottolog's ISO 639-3 assignments (individual-language codes). Some capability codes use **macrolanguage** or historical codes Glottolog does not carry, so they currently match no languoid and are **undercounted**:
-- Seed codes unmatched: 3 (grn, mlg, swa) — e.g. swa→swh, grn→gug/gun, mlg→plt.
+- Seed codes unmatched: 22 (ara, aym, aze, cre, est, fas, frm, grn, hai, hsi, kon, mao, mlg, nno, nob, orm, pus, que, sqi, swa, uzb, yid) — e.g. swa→swh, grn→gug/gun, mlg→plt.
 - Rule codes unmatched: 4 (bnt, ota, sla, srd) — e.g. ota = Ottoman Turkish (historical).
 - FLORES-200 codes unmatched: 14 (ajp, bos, est, grn, hrv, kon, ltg, lvs, nno, nob, srd, srp, twi, zho).
 A macrolanguage↔individual normalization layer (SIL ISO-639-3 macrolanguage table) is the fix; it would credit these to their Glottolog member languoids. Headline shares are unaffected (handful of codes), but Tier B is distorted: **11 seed lexicons exist; only the 2 with individual codes (ind, zsm) are credited here.**

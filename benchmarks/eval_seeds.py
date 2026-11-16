@@ -62,6 +62,17 @@ NAMES = {"swa": "swahili", "tgl": "tagalog", "ind": "indonesian", "zul": "zulu",
          "som": "somali", "vie": "vietnamese", "msa": "malay", "zsm": "malay",
          "ceb": "cebuano", "mlg": "malagasy", "quz": "quechua", "grn": "guarani"}
 
+# Merge harvested names (benchmarks/gold/_names.json, iso -> Glottolog name). The hand-curated
+# entries above win on conflict; harvested names fill in everything else (UniMorph languages).
+_NAMES_FILE = GOLD_DIR / "_names.json"
+if _NAMES_FILE.is_file():
+    import json
+    try:
+        for _iso, _nm in json.loads(_NAMES_FILE.read_text(encoding="utf-8")).items():
+            NAMES.setdefault(_iso, str(_nm).lower())
+    except Exception:
+        pass
+
 
 def main():
     golds = sorted(GOLD_DIR.glob("*.tsv"))
