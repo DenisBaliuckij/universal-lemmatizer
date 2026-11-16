@@ -409,7 +409,7 @@ Wagu,,wagu1234,Sepik,Papunesia,nearly extinct,D,0,0,0,0,0,0,0
 Jaqaru,jqr,jaqa1244,Aymaran,South America,moribund,A,1,0,0,78,2,0,1
 Cauqui of Cachuy,,cauq1239,Aymaran,South America,nearly extinct,D,0,0,0,0,0,0,0
 Southern Aymara,ayc,sout2996,Aymaran,South America,not endangered,A,1,0,0,125,6,0,1
-Central Aymara,ayr,cent2142,Aymaran,South America,threatened,C,0,0,1,0,5,0,1
+Central Aymara,ayr,cent2142,Aymaran,South America,threatened,B,0,1,1,0,5,0,1
 Chiquihuitlán Mazatec,maq,chiq1250,Otomanguean,North America,shifting,D,0,0,0,0,1,0,1
 Mazatlán Mazatec,vmz,maza1296,Otomanguean,North America,threatened,D,0,0,0,0,1,0,1
 Huautla Mazatec,mau,huau1238,Otomanguean,North America,threatened,D,0,0,0,0,1,0,1
@@ -951,7 +951,7 @@ Western Bolivian Guaraní,gnw,west2640,Tupian,South America,shifting,A,1,0,0,222
 Eastern Bolivian Guaraní,gui,east2555,Tupian,South America,threatened,D,0,0,0,0,5,0,1
 Tapieté,tpj,tapi1253,Tupian,South America,shifting,A,1,0,0,15,15,0,1
 Mbyá Guaraní,gun,mbya1239,Tupian,South America,threatened,D,0,0,0,0,6,0,1
-Paraguayan Guaraní,gug,para1311,Tupian,South America,not endangered,A,1,0,0,86,84,0,1
+Paraguayan Guaraní,gug,para1311,Tupian,South America,not endangered,A,1,1,0,86,84,0,1
 Chiripá,nhd,chir1286,Tupian,South America,shifting,D,0,0,0,0,2,0,1
 Pai Tavytera,pta,pait1247,Tupian,South America,threatened,D,0,0,0,0,2,0,1
 Kaiwá,kgk,kaiw1246,Tupian,South America,threatened,A,1,0,0,6,12,0,1
@@ -1215,7 +1215,7 @@ Woods Cree,cwd,wood1236,Algic,North America,threatened,A,1,0,0,280,15,0,1
 Northern East Cree,crl,nort1552,Algic,North America,threatened,D,0,0,0,0,15,0,1
 Moose Cree,crm,moos1236,Algic,North America,threatened,D,0,0,0,0,16,0,1
 Heritage Michif,crg,mich1243,Algic,North America,moribund,D,0,0,0,0,10,0,1
-Plains Cree,crk,plai1258,Algic,North America,moribund,A,1,0,0,58,14,0,1
+Plains Cree,crk,plai1258,Algic,North America,moribund,A,1,1,0,58,14,0,1
 Nawathinehena,nwa,nawa1259,Algic,North America,extinct,D,0,0,0,0,0,0,0
 Gros Ventre,ats,gros1243,Algic,North America,extinct,D,0,0,0,0,22,0,1
 Arapaho,arp,arap1274,Algic,North America,moribund,A,1,0,0,97,61,0,1
@@ -2531,7 +2531,7 @@ Bwisi,bwz,bwis1242,Atlantic-Congo,Africa,shifting,D,0,0,0,0,0,0,0
 Eastern Kikongo,,east2782,Atlantic-Congo,Africa,not endangered,D,0,0,0,0,0,0,0
 Hungu-Pombo,hng,hung1280,Atlantic-Congo,Africa,threatened,D,0,0,0,0,0,0,0
 Kituba (Democratic Republic of Congo),ktu,kitu1246,Atlantic-Congo,Africa,not endangered,D,0,0,0,0,2,0,1
-South-Central Koongo,kng,koon1244,Atlantic-Congo,Africa,not endangered,A,1,0,0,456,6,0,1
+South-Central Koongo,kng,koon1244,Atlantic-Congo,Africa,not endangered,A,1,1,0,456,6,0,1
 Kituba (Congo),mkw,kitu1245,Atlantic-Congo,Africa,not endangered,D,0,0,0,49,2,0,1
 Yansi,yns,yans1239,Atlantic-Congo,Africa,not endangered,D,0,0,0,0,17,0,1
 Kwa South,tek,ibal1241,Atlantic-Congo,Africa,not endangered,D,0,0,0,0,0,0,0
@@ -2666,7 +2666,7 @@ Ilwana,mlk,ilwa1237,Atlantic-Congo,Africa,shifting,D,0,0,0,0,0,0,0
 Mwani,wmw,mwan1247,Atlantic-Congo,Africa,not endangered,A,1,0,0,305,1,0,1
 Chimwiini,,chim1312,Atlantic-Congo,Africa,shifting,D,0,0,0,0,0,0,0
 Congo Swahili,swc,cong1236,Atlantic-Congo,Africa,not endangered,B,0,1,0,0,0,0,0
-Swahili,swh,swah1253,Atlantic-Congo,Africa,not endangered,A,1,0,1,133,41,1,1
+Swahili,swh,swah1253,Atlantic-Congo,Africa,not endangered,A,1,1,1,133,41,1,1
 Cutchi-Swahili,ccl,cutc1238,Atlantic-Congo,Africa,threatened,D,0,0,0,0,0,0,0
 Kagulu,kki,kagu1239,Atlantic-Congo,Africa,not endangered,A,1,0,0,60,0,0,1
 Doe,doe,doee1238,Atlantic-Congo,Africa,threatened,D,0,0,0,0,0,0,0
@@ -4502,7 +4502,7 @@ Dahalo,dal,daha1245,Afro-Asiatic,Africa,shifting,A,1,0,0,102,1,0,1
 Konso,kxc,kons1243,Afro-Asiatic,Africa,not endangered,A,1,0,0,27,5,0,1
 Dirasha,gdl,dira1242,Afro-Asiatic,Africa,not endangered,D,0,0,0,0,0,0,0
 Bussa,dox,buss1239,Afro-Asiatic,Africa,shifting,D,0,0,0,0,0,0,0
-West Central Oromo,gaz,west2721,Afro-Asiatic,Africa,not endangered,C,0,0,1,0,1,0,1
+West Central Oromo,gaz,west2721,Afro-Asiatic,Africa,not endangered,B,0,1,1,0,1,0,1
 Eastern Oromo,hae,east2652,Afro-Asiatic,Africa,not endangered,D,0,0,0,0,1,0,1
 Borana-Arsi-Guji Oromo,gax,bora1271,Afro-Asiatic,Africa,not endangered,D,0,0,0,0,1,0,1
 Waata,ssn,waat1238,Afro-Asiatic,Africa,threatened,D,0,0,0,0,1,0,1
@@ -4575,7 +4575,7 @@ Ugaritic,uga,ugar1238,Afro-Asiatic,Eurasia,extinct,A,1,0,0,362,10,0,1
 Phoenician,phn,phoe1239,Afro-Asiatic,Eurasia,extinct,A,1,0,0,12,1,0,1
 Punic,xpu,puni1241,Afro-Asiatic,Africa,extinct,A,1,0,0,29,0,0,1
 Ancient North Arabian,xna,anci1245,Afro-Asiatic,Eurasia,extinct,A,1,0,0,9,1,0,1
-Standard Arabic,arb,stan1318,Afro-Asiatic,Eurasia,not endangered,A,1,0,1,1762,20,0,1
+Standard Arabic,arb,stan1318,Afro-Asiatic,Eurasia,not endangered,A,1,1,1,1762,20,0,1
 Eastern Egyptian Bedawi Arabic,avl,east2690,Afro-Asiatic,Eurasia,not endangered,D,0,0,0,0,19,0,1
 Saidi Arabic,aec,said1239,Afro-Asiatic,Africa,not endangered,D,0,0,0,0,19,0,1
 Egyptian Arabic,arz,egyp1253,Afro-Asiatic,Africa,not endangered,A,1,0,1,530,31,1,1
@@ -5219,7 +5219,7 @@ Dusun Deyah,dun,dusu1271,Austronesian,Papunesia,threatened,D,0,0,0,0,0,0,0
 Dusun Malang,duq,dusu1269,Austronesian,Papunesia,threatened,D,0,0,0,0,0,0,0
 Dusun Witu,duw,dusu1267,Austronesian,Papunesia,threatened,D,0,0,0,0,0,0,0
 Kibosy Kiantalaotsy-Majunga,buc,bush1250,Austronesian,Africa,threatened,D,0,0,0,0,0,0,0
-Plateau Malagasy,plt,plat1254,Austronesian,Africa,not endangered,A,1,0,1,37,4,0,1
+Plateau Malagasy,plt,plat1254,Austronesian,Africa,not endangered,A,1,1,1,37,4,0,1
 Southern Betsimisaraka Malagasy,bzc,sout2920,Austronesian,Africa,not endangered,D,0,0,0,0,0,0,0
 Antankarana Malagasy,xmv,anta1255,Austronesian,Africa,not endangered,D,0,0,0,0,0,0,0
 Northern Betsimisaraka Malagasy,bmm,nort2890,Austronesian,Africa,not endangered,D,0,0,0,0,0,0,0
@@ -5894,7 +5894,7 @@ Tuamotuan,pmt,tuam1242,Austronesian,Papunesia,threatened,D,0,0,0,0,0,0,0
 Austral,aut,aust1304,Austronesian,Papunesia,shifting,D,0,0,0,0,0,0,0
 Tahitian,tah,tahi1242,Austronesian,Papunesia,not endangered,A,1,0,0,35,2,0,1
 Moriori,rrm,mori1267,Austronesian,Papunesia,extinct,D,0,0,0,0,0,0,0
-Maori,mri,maor1246,Austronesian,Papunesia,shifting,A,1,0,1,16,6,0,1
+Maori,mri,maor1246,Austronesian,Papunesia,shifting,A,1,1,1,16,6,0,1
 Mussau-Emira,emi,muss1246,Austronesian,Papunesia,shifting,A,1,0,0,67,0,0,1
 Tenis,tns,teni1244,Austronesian,Papunesia,moribund,D,0,0,0,0,0,0,0
 Longgu,lgu,long1395,Austronesian,Papunesia,shifting,D,0,0,0,0,0,0,0
@@ -6996,7 +6996,7 @@ Iron Ossetian,oss,iron1242,Indo-European,Eurasia,threatened,D,0,0,0,0,0,0,0
 Waneci,wne,wane1241,Indo-European,Eurasia,not endangered,A,1,0,0,470,5,0,1
 Southern Pashto,pbt,sout2649,Indo-European,Eurasia,not endangered,C,0,0,1,0,4,0,1
 Central Pashto,pst,cent1973,Indo-European,Eurasia,not endangered,D,0,0,0,0,4,0,1
-Northern Pashto,pbu,nort2646,Indo-European,Eurasia,not endangered,D,0,0,0,0,4,0,1
+Northern Pashto,pbu,nort2646,Indo-European,Eurasia,not endangered,B,0,1,0,0,4,0,1
 Ishkashimi,isk,ishk1246,Indo-European,Eurasia,shifting,D,0,0,0,0,0,0,0
 Sanglechi,sgy,sang1344,Indo-European,Eurasia,moribund,D,0,0,0,0,0,0,0
 Parachi,prc,para1299,Indo-European,Eurasia,shifting,A,1,0,0,79,1,0,1
@@ -7011,7 +7011,7 @@ Bashkardi,bsg,bash1263,Indo-European,Eurasia,shifting,D,0,0,0,0,0,0,0
 Fars Dialects,fay,sout2645,Indo-European,Eurasia,shifting,D,0,0,0,0,0,0,0
 Kumzari,zum,kumz1235,Indo-European,Eurasia,threatened,D,0,0,0,0,0,0,0
 Judeo-Persian,jpr,jude1257,Indo-European,Eurasia,extinct,D,0,0,0,0,0,0,0
-Western Farsi,pes,west2369,Indo-European,Eurasia,not endangered,C,0,0,1,0,8,0,1
+Western Farsi,pes,west2369,Indo-European,Eurasia,not endangered,B,0,1,1,0,8,0,1
 Dari,prs,dari1249,Indo-European,Eurasia,not endangered,A,1,0,1,156,10,0,1
 Hazaragi,haz,haza1239,Indo-European,Eurasia,not endangered,D,0,0,0,0,0,0,0
 Pahlavani,phv,pahl1240,Indo-European,Eurasia,extinct,D,0,0,0,0,0,0,0
@@ -7334,7 +7334,7 @@ Dutch,nld,dutc1256,Indo-European,Eurasia,not endangered,A,1,0,1,1413,4,0,1
 Oorlams,oor,oorl1238,Indo-European,Africa,not endangered,D,0,0,0,0,0,0,0
 Afrikaans,afr,afri1274,Indo-European,Africa,not endangered,A,1,0,1,56,4,0,1
 Central East Middle German,sxu,uppe1400,Indo-European,Eurasia,not endangered,D,0,0,0,0,0,0,0
-Eastern Yiddish,ydd,east2295,Indo-European,Eurasia,not endangered,A,1,0,1,555,3,0,1
+Eastern Yiddish,ydd,east2295,Indo-European,Eurasia,not endangered,A,1,1,1,555,3,0,1
 Wymysorys,wym,wymy1235,Indo-European,Eurasia,moribund,A,1,0,0,505,1,0,1
 Lower Silesian,sli,lowe1388,Indo-European,Eurasia,threatened,D,0,0,0,0,0,0,0
 Moselle Franconian,ltz,luxe1241,Indo-European,Eurasia,threatened,A,1,0,1,949,12,0,1
@@ -7360,7 +7360,7 @@ German,deu,stan1295,Indo-European,Eurasia,not endangered,A,1,0,1,751,11,0,1
 Gothic,got,goth1244,Indo-European,Eurasia,extinct,A,1,0,0,1437,6,0,1
 Crimean Gothic,,crim1255,Indo-European,Eurasia,extinct,D,0,0,0,0,0,0,0
 Gheg Albanian,aln,gheg1238,Indo-European,Eurasia,not endangered,D,0,0,0,0,4,0,1
-Northern Tosk Albanian,als,tosk1239,Indo-European,Eurasia,not endangered,A,1,0,1,60,4,0,1
+Northern Tosk Albanian,als,tosk1239,Indo-European,Eurasia,not endangered,A,1,1,1,60,4,0,1
 Arvanitika Albanian,aat,arva1236,Indo-European,Eurasia,threatened,D,0,0,0,0,4,0,1
 Arbëreshë Albanian,aae,arbe1236,Indo-European,Eurasia,threatened,D,0,0,0,0,4,0,1
 Old Prussian,prg,prus1238,Indo-European,Eurasia,extinct,A,1,0,0,32,2,0,1
@@ -7666,7 +7666,7 @@ Turkmen,tuk,turk1304,Turkic,Eurasia,not endangered,A,1,0,1,755,5,0,1
 Rumelian Turkish,bgx,balk1254,Turkic,Eurasia,shifting,D,0,0,0,0,1,0,1
 Gagauz,gag,gaga1249,Turkic,Eurasia,threatened,A,1,0,0,6,1,0,1
 Turkish,tur,nucl1301,Turkic,Eurasia,not endangered,A,1,0,1,1049,10,0,1
-North Azerbaijani,azj,nort2697,Turkic,Eurasia,not endangered,C,0,0,1,0,3,0,1
+North Azerbaijani,azj,nort2697,Turkic,Eurasia,not endangered,B,0,1,1,0,3,0,1
 South Azerbaijani,azb,sout2697,Turkic,Eurasia,not endangered,C,0,0,1,0,3,0,1
 Sakha,sah,yaku1245,Turkic,Eurasia,threatened,A,1,0,0,30,4,0,1
 Dolgan,dlg,dolg1241,Turkic,Eurasia,shifting,D,0,0,0,0,1,0,1
@@ -7681,7 +7681,7 @@ Uighur,uig,uigh1240,Turkic,Eurasia,not endangered,A,1,0,1,57,6,0,1
 Ainu (China),aib,ainu1251,Turkic,Eurasia,shifting,A,1,0,0,44,4,0,1
 Ili Turki,ili,ilit1241,Turkic,Eurasia,nearly extinct,D,0,0,0,0,0,0,0
 Southern Uzbek,uzs,sout2699,Turkic,Eurasia,not endangered,A,1,0,0,96,2,0,1
-Northern Uzbek,uzn,nort2690,Turkic,Eurasia,not endangered,C,0,0,1,0,2,0,1
+Northern Uzbek,uzn,nort2690,Turkic,Eurasia,not endangered,B,0,1,1,0,2,0,1
 Pecheneg,xpc,pech1242,Turkic,Eurasia,extinct,D,0,0,0,0,0,0,0
 Kirghiz,kir,kirg1245,Turkic,Eurasia,not endangered,B,0,1,1,0,4,0,1
 Southern Altai,alt,sout2694,Turkic,Eurasia,shifting,D,0,0,0,0,2,0,1
@@ -8076,7 +8076,7 @@ Purepecha,tsz,pure1242,Tarascan,North America,shifting,A,1,0,0,85,4,0,1
 Western Highland Purepecha,pua,west2631,Tarascan,North America,shifting,D,0,0,0,0,4,0,1
 South Estonian,vro,sout2679,Uralic,Eurasia,shifting,B,0,1,0,0,0,0,0
 Liv,liv,livv1244,Uralic,Eurasia,extinct,B,0,1,0,0,1,0,1
-Estonian,ekk,esto1258,Uralic,Eurasia,not endangered,D,0,0,0,0,3,0,1
+Estonian,ekk,esto1258,Uralic,Eurasia,not endangered,B,0,1,0,0,3,0,1
 Votic,vot,voti1245,Uralic,Eurasia,nearly extinct,B,0,1,0,0,2,0,1
 Karelian,krl,kare1335,Uralic,Eurasia,shifting,B,0,1,0,0,1,0,1
 Ingrian,izh,ingr1248,Uralic,Eurasia,moribund,A,1,0,0,733,1,0,1
@@ -8146,7 +8146,7 @@ Medefidrin,dmf,mede1238,Speech Register,Africa,,D,0,0,0,0,0,0,0
 Shelta,sth,shel1236,Speech Register,Eurasia,not endangered,D,0,0,0,0,1,0,1
 Camtho,cmt,camt1236,Speech Register,Africa,extinct,D,0,0,0,0,0,0,0
 Southern Haida,hax,sout2956,Haida,North America,nearly extinct,A,1,0,0,593,8,0,1
-Northern Haida,hdn,nort2938,Haida,North America,nearly extinct,D,0,0,0,0,8,0,1
+Northern Haida,hdn,nort2938,Haida,North America,nearly extinct,B,0,1,0,0,8,0,1
 Awaswas,,sant1428,Miwok-Costanoan,North America,extinct,D,0,0,0,0,0,0,0
 Karkin,krb,kark1259,Miwok-Costanoan,North America,extinct,D,0,0,0,0,0,0,0
 San Francisco Bay Ohlone,cst,nort2969,Miwok-Costanoan,North America,extinct,D,0,0,0,0,0,0,0
@@ -8254,7 +8254,7 @@ Ayacucho Quechua,quy,ayac1239,Quechuan,South America,not endangered,C,0,0,1,0,0,
 North Bolivian Quechua,qul,nort2976,Quechuan,South America,not endangered,A,1,0,0,349,0,0,1
 Santiago del Estero Quichua,qus,sant1432,Quechuan,South America,threatened,D,0,0,0,0,0,0,0
 South Bolivian Quechua,quh,sout2991,Quechuan,South America,not endangered,D,0,0,0,0,18,0,1
-Cusco Quechua,quz,cusc1236,Quechuan,South America,threatened,A,1,0,0,873,2,0,1
+Cusco Quechua,quz,cusc1236,Quechuan,South America,threatened,A,1,1,0,873,2,0,1
 Eastern Apurímac Quechua,qve,east2551,Quechuan,South America,not endangered,D,0,0,0,0,0,0,0
 Puno Quechua,qxp,puno1238,Quechuan,South America,not endangered,D,0,0,0,0,0,0,0
 Cañar-Azuay-South Chimborazo Highland Quichua,qxr,cana1262,Quechuan,South America,threatened,D,0,0,0,0,0,0,0

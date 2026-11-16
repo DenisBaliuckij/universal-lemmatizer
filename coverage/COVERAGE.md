@@ -9,30 +9,30 @@ Tiers: **A** rule-based (deterministic, inverts lingua-rules) · **B** seed few-
 | Tier | All languages | % | Living only | % (living) |
 |------|--------------:|---|------------:|-----------:|
 | A rule-based | 1,254 | 14.5% | 1,116 | 15.1% |
-| B seed few-shot | 51 | 0.6% | 44 | 0.6% |
-| C zero-shot (est.) | 45 | 0.5% | 45 | 0.6% |
-| D fallback | 7,274 | 84.3% | 6,185 | 83.7% |
-| **A+B (real lemmatization)** | **1,305** | **15.1%** | **1,160** | **15.7%** |
-| **A+B+C (some capability)** | **1,350** | **15.7%** | **1,205** | **16.3%** |
+| B seed few-shot | 59 | 0.7% | 52 | 0.7% |
+| C zero-shot (est.) | 40 | 0.5% | 40 | 0.5% |
+| D fallback | 7,271 | 84.3% | 6,182 | 83.7% |
+| **A+B (real lemmatization)** | **1,313** | **15.2%** | **1,168** | **15.8%** |
+| **A+B+C (some capability)** | **1,353** | **15.7%** | **1,208** | **16.3%** |
 
 ## Gap analysis — fillable vs dark
 
 - **Rules extractable but not yet compiled into lingua-rules:** 99 languages have `rule_forms>0` in the local inventory but no committed `.lp` rules → **Tier-A candidates** (upgrade path).
-- **Seed-buildable gaps:** 1,754 languages in Tier C/D have local structured morphology (grammar files / dictionary / extracted rule forms) → **seeds could be built from on-host data without web search.**
-  - of which Tier D (no capability today): 1,723
-  - of which Tier C (would upgrade zero-shot→measured): 31
+- **Seed-buildable gaps:** 1,746 languages in Tier C/D have local structured morphology (grammar files / dictionary / extracted rule forms) → **seeds could be built from on-host data without web search.**
+  - of which Tier D (no capability today): 1,720
+  - of which Tier C (would upgrade zero-shot→measured): 26
 - **Dark long tail:** 5,551 Tier-D languages with *no* local morphology and not in FLORES-200 — genuinely resourceless (many extinct/unwritten); these rely on the fallback.
-- Note: 7 seed language(s) also have rules (routed to A; seed is redundant there).
+- Note: 17 seed language(s) also have rules (routed to A; seed is redundant there).
 
 ## By macroarea (tier counts)
 
 | Macroarea | A | B | C | D | Total |
 |-----------|--:|--:|--:|--:|------:|
-| Africa | 266 | 5 | 16 | 2088 | 2375 |
+| Africa | 266 | 6 | 15 | 2088 | 2375 |
 | Papunesia | 289 | 3 | 7 | 1925 | 2224 |
-| Eurasia | 369 | 27 | 19 | 1615 | 2030 |
-| North America | 157 | 11 | 0 | 627 | 795 |
-| South America | 99 | 3 | 3 | 613 | 718 |
+| Eurasia | 369 | 32 | 16 | 1613 | 2030 |
+| North America | 157 | 12 | 0 | 626 | 795 |
+| South America | 99 | 4 | 2 | 613 | 718 |
 | Australia | 71 | 2 | 0 | 316 | 389 |
 | (unknown) | 3 | 0 | 0 | 90 | 93 |
 

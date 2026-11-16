@@ -23,6 +23,20 @@ def test_seed_repo_reads_bundled_swahili():
     assert SeedRepo(Config()).pairs("zzz") == ()   # unknown language -> no seed
 
 
+def test_macrolanguage_alias_reuses_macro_seed():
+    repo = SeedRepo(Config())
+    # 'est' (Estonian macro) is the seed file; 'ekk' (Standard Estonian, individual) must reuse it.
+    est = repo.pairs("est")
+    assert est, "Estonian macro seed missing"
+    assert repo.pairs("ekk") == est            # individual code resolves to the macro seed
+    assert repo.pairs("zzz") == ()             # still no bogus match
+
+
+def test_macro_alias_file_not_listed_as_language():
+    langs = SeedRepo(Config()).languages()
+    assert "_macro_aliases" not in langs       # underscore files are infrastructure, not seeds
+
+
 def test_assemble_uses_same_language_seed():
     gen = _gen(Config())
     _system, user = gen._assemble(["watoto", "walikuwa"], iso="swa",

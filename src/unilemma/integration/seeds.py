@@ -16,6 +16,28 @@ class SeedRepo:
     def __init__(self, cfg) -> None:
         self.base: Path = Path(cfg.seeds_path)
         self._cache: dict[str, tuple[tuple[str, str], ...]] = {}
+        self._indiv_to_macro: dict[str, str] = self._load_aliases()
+
+    def _load_aliases(self) -> dict[str, str]:
+        """individual ISO 639-3 -> macrolanguage code whose seed file covers it.
+
+        Lets detection of an individual code (e.g. 'ekk' Estonian) reuse a seed harvested under
+        the macrolanguage code ('est'), since NLP data (UniMorph) keys by the macro code."""
+        out: dict[str, str] = {}
+        p = self.base / "_macro_aliases.tsv"
+        if not p.is_file():
+            return out
+        try:
+            for line in p.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                toks = line.replace("\t", " ").split()
+                if len(toks) >= 2 and toks[0].isalpha() and toks[1].isalpha():
+                    out[toks[0].lower()] = toks[1].lower()
+        except OSError:
+            pass
+        return out
 
     def pairs(self, iso: str | None) -> tuple[tuple[str, str], ...]:
         """(form, lemma) exemplars for a language, or () if there is no seed for it."""
@@ -25,6 +47,8 @@ class SeedRepo:
         if iso in self._cache:
             return self._cache[iso]
         p = self.base / f"{iso}.tsv"
+        if not p.is_file() and iso in self._indiv_to_macro:   # try macrolanguage seed
+            p = self.base / f"{self._indiv_to_macro[iso]}.tsv"
         out: list[tuple[str, str]] = []
         if p.is_file():
             try:
@@ -43,4 +67,5 @@ class SeedRepo:
     def languages(self) -> tuple[str, ...]:
         if not self.base.is_dir():
             return ()
-        return tuple(sorted(p.stem for p in self.base.glob("*.tsv")))
+        return tuple(sorted(p.stem for p in self.base.glob("*.tsv")
+                            if not p.name.startswith("_")))

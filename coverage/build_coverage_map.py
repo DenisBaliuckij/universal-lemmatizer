@@ -24,6 +24,23 @@ DATA = HERE / "data"
 GLOTTOLOG = DATA / "glottolog_languages.csv"
 RULES_DIRS = DATA / "lingua_rules_dirs.txt"   # raw dir names under lingua-rules/rules/
 SEED_ISO = DATA / "seed_iso.txt"
+# Shared with the runtime SeedRepo: individual ISO 639-3 -> macrolanguage code whose seed covers
+# it. Seeds are keyed by macro code (UniMorph convention); Glottolog uses the individual code.
+MACRO_ALIASES = HERE.parent / "src" / "unilemma" / "seeds" / "_macro_aliases.tsv"
+
+
+def load_macro_aliases() -> dict:
+    out: dict[str, str] = {}
+    if not MACRO_ALIASES.is_file():
+        return out
+    for line in MACRO_ALIASES.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        toks = line.replace("\t", " ").split()
+        if len(toks) >= 2 and toks[0].isalpha() and toks[1].isalpha():
+            out[toks[0].lower()] = toks[1].lower()
+    return out
 
 # lingua-rules stores major languages under ISO 639-1 (2-letter) dirs and some dialect/
 # historical variants with a "_suffix". Normalize every rule dir to an ISO 639-3 code so it
@@ -80,6 +97,7 @@ def main() -> int:
     rules = rules_iso()
     seeds = load_set(SEED_ISO)
     flores = load_set(FLORES_ISO)
+    indiv_to_macro = load_macro_aliases()   # credit a macro-coded seed to its individual languoid
 
     # inventory keyed by iso639_3 and glottocode
     inv_by_iso: dict[str, dict] = {}
@@ -130,7 +148,7 @@ def main() -> int:
             endg = (row.get("endangerment_status") or "").strip()
 
             has_rules = bool(iso) and iso in rules
-            has_seed = bool(iso) and iso in seeds
+            has_seed = bool(iso) and (iso in seeds or indiv_to_macro.get(iso) in seeds)
             in_flores = bool(iso) and iso in flores
 
             inv = inv_by_iso.get(iso) or inv_by_glotto.get(glo) or {}

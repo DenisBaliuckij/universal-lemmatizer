@@ -1,0 +1,29 @@
+# Macrolanguage normalization: <individual_iso639_3> <TAB> <macro_iso639_3>
+# UniMorph (and much NLP data) keys languages by ISO 639-3 MACROLANGUAGE codes, but Glottolog
+# and most lingua-rules grammars use the INDIVIDUAL-language code. A seed harvested under a macro
+# code therefore provides capability for the individual variety its data actually represents
+# (UniMorph's data is the standard/dominant variety). This map lets both the runtime SeedRepo and
+# the coverage builder credit the individual languoid. Resolved empirically against Glottolog
+# (target row must exist); members verified 2026-11-16. Files beginning with "_" are not seeds.
+#
+# --- target is rule-less => these credit NEW Tier-B languages ---
+ekk	est	# Estonian (Standard) <- Estonian macro
+pes	fas	# Western/Iranian Persian <- Persian macro
+ayr	aym	# Central Aymara <- Aymara macro
+azj	aze	# North Azerbaijani <- Azerbaijani macro
+hdn	hai	# Northern Haida <- Haida macro
+gaz	orm	# West Central Oromo <- Oromo macro
+pbu	pus	# Northern Pashto <- Pashto macro
+uzn	uzb	# Northern Uzbek <- Uzbek macro
+#
+# --- target already has lingua-rules (seed redundant there, but alias kept correct) ---
+arb	ara	# Standard Arabic <- Arabic macro
+crk	cre	# Plains Cree <- Cree macro
+gug	grn	# Paraguayan Guarani <- Guarani macro
+kng	kon	# Koongo <- Kongo macro
+mri	mao	# Maori <- Maori (bibliographic code mao)
+plt	mlg	# Plateau Malagasy <- Malagasy macro
+quz	que	# Cusco Quechua <- Quechua macro
+als	sqi	# Tosk Albanian <- Albanian macro
+swh	swa	# Swahili (individual) <- Swahili macro
+ydd	yid	# Eastern Yiddish <- Yiddish macro
