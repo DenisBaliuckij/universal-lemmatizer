@@ -229,11 +229,35 @@ Amazonian/Tupí/polysynthetic languages (arr, cpg, ctn, mpu, nhi, olo, qpm, xpg,
 ways: few-shot has a ceiling there, and those are the cases a future Tier-A **rule** engine would
 target. No language showed a net loss, so none pruned.
 
+### 5.7 Step 5 — seeds from kaikki.org / Wiktextract (2026-11-16)
+
+Third external verified source. `tools/harvest_seeds_from_kaikki.py` streams the raw English-
+Wiktextract dump (~2.9 GB gz / ~25 GB, cached on `/mnt/text-corpus`) once at low RAM, mining open-class
+inflected (form→lemma) pairs from each entry's `forms` list (dropping the `canonical`-tagged lemma
+form, `raw_tags`-only noise, and a SKIP_TAGS set: romanization/alternative/abbreviation/…), reusing the
+UniMorph verified filters and emitting a lemma-disjoint held-out gold. Restricted to **3-letter ISO
+639-3 `lang_code`s** (treated as ISO 639-3) — this sidesteps the Wiktionary 639-1↔639-3 crosswalk and
+skips the already-Tier-A majors (en/fr/de/ru…), so what remains is exactly the rule-less long tail.
+Per-language collection capped at 300 lemmas to bound memory across the multilingual stream.
+
+462 rule-less languages had usable pairs; **166 cleared the ≥14-lemma bar and were promoted** (Scots,
+Silesian, Bavarian, Mingrelian, Kumyk, S. Altai, Inari/Lule Saami, Middle English, Old Spanish, many
+minority + historical languages). Spot-checked across 7 scripts (Latin, Cyrillic, Georgian, Arabic):
+genuine inflections, noise within tolerance. **Tier B 94 → 241 (living 212); A+B real 15.6% → 17.3%**;
+Tier C 37 → 26 (11 promoted from zero-shot to measured few-shot). NB: the coverage builder reads
+`coverage/data/seed_iso.txt` (a file, not a glob) — regenerate it from the seeds dir after adding seeds.
+
+**Measured lift (GPU self-test, 42-language diverse sample × 6 held-out = 252 items):**
+**zero-shot 12.3% (31/252) → seeded 32.9% (83/252), ≈2.7×** — the strongest lift of the three sources,
+consistent with the kaikki tail being hard zero-shot. Independent third confirmation (UniMorph ≈2×,
+UD ≈1.83×, kaikki ≈2.7×) that verified gold seeds transfer the effect across sources, scripts and
+families. Prior UD run preserved as `benchmarks/results_ud.tsv`.
+
 ## Open threads / future work
-- UniMorph + UD now harvested (Tier B 94). Next external source for more scale: kaikki/Wiktextract
-  (thousands of languages, noisier) — reachable from host; would need stricter filtering.
-- UD historical/unmatched codes (pro, axm, cpg, qpm, xpg…) have seeds but no Glottolog row to
-  credit — extend the normalization layer.
+- UniMorph + UD + kaikki now harvested (Tier B 241). Next scale sources are noisier still (per-edition
+  Wiktextract for non-English glosses; the 20 TB corpus auto-seed below).
+- UD/kaikki historical & unmatched codes (pro, axm, cpg, qpm, xpg, rsk, xnt, mga…) have seeds but no
+  Glottolog row to credit — extend the normalization layer.
 - ~~Re-run the GPU self-test over the 46 UD seeds~~ DONE 2026-11-16: zero-shot 17% → seeded 31%
   (≈1.83×); no net-loss language, nothing pruned. The 9-language 0/6 floor (Amazonian/Tupí/
   polysynthetic) is the natural target for a future rule engine rather than few-shot.
