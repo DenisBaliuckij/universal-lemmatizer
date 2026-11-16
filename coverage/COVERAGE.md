@@ -8,30 +8,30 @@ Tiers: **A** rule-based (deterministic, inverts lingua-rules) · **B** seed few-
 
 | Tier | All languages | % | Living only | % (living) |
 |------|--------------:|---|------------:|-----------:|
-| A rule-based | 1,249 | 14.5% | 1,112 | 15.0% |
-| B seed few-shot | 1 | 0.0% | 1 | 0.0% |
-| C zero-shot (est.) | 57 | 0.7% | 56 | 0.8% |
-| D fallback | 7,317 | 84.8% | 6,221 | 84.2% |
-| **A+B (real lemmatization)** | **1,250** | **14.5%** | **1,113** | **15.1%** |
-| **A+B+C (some capability)** | **1,307** | **15.2%** | **1,169** | **15.8%** |
+| A rule-based | 1,254 | 14.5% | 1,116 | 15.1% |
+| B seed few-shot | 7 | 0.1% | 5 | 0.1% |
+| C zero-shot (est.) | 54 | 0.6% | 53 | 0.7% |
+| D fallback | 7,309 | 84.8% | 6,216 | 84.1% |
+| **A+B (real lemmatization)** | **1,261** | **14.6%** | **1,121** | **15.2%** |
+| **A+B+C (some capability)** | **1,315** | **15.2%** | **1,174** | **15.9%** |
 
 ## Gap analysis — fillable vs dark
 
-- **Rules extractable but not yet compiled into lingua-rules:** 104 languages have `rule_forms>0` in the local inventory but no committed `.lp` rules → **Tier-A candidates** (upgrade path).
-- **Seed-buildable gaps:** 1,802 languages in Tier C/D have local structured morphology (grammar files / dictionary / extracted rule forms) → **seeds could be built from on-host data without web search.**
-  - of which Tier D (no capability today): 1,759
-  - of which Tier C (would upgrade zero-shot→measured): 43
-- **Dark long tail:** 5,558 Tier-D languages with *no* local morphology and not in FLORES-200 — genuinely resourceless (many extinct/unwritten); these rely on the fallback.
+- **Rules extractable but not yet compiled into lingua-rules:** 99 languages have `rule_forms>0` in the local inventory but no committed `.lp` rules → **Tier-A candidates** (upgrade path).
+- **Seed-buildable gaps:** 1,792 languages in Tier C/D have local structured morphology (grammar files / dictionary / extracted rule forms) → **seeds could be built from on-host data without web search.**
+  - of which Tier D (no capability today): 1,752
+  - of which Tier C (would upgrade zero-shot→measured): 40
+- **Dark long tail:** 5,557 Tier-D languages with *no* local morphology and not in FLORES-200 — genuinely resourceless (many extinct/unwritten); these rely on the fallback.
 - Note: 7 seed language(s) also have rules (routed to A; seed is redundant there).
 
 ## By macroarea (tier counts)
 
 | Macroarea | A | B | C | D | Total |
 |-----------|--:|--:|--:|--:|------:|
-| Africa | 265 | 0 | 19 | 2091 | 2375 |
-| Papunesia | 289 | 0 | 7 | 1928 | 2224 |
-| Eurasia | 367 | 1 | 28 | 1634 | 2030 |
-| North America | 155 | 0 | 0 | 640 | 795 |
+| Africa | 266 | 1 | 18 | 2090 | 2375 |
+| Papunesia | 289 | 1 | 7 | 1927 | 2224 |
+| Eurasia | 369 | 3 | 26 | 1632 | 2030 |
+| North America | 157 | 2 | 0 | 636 | 795 |
 | South America | 99 | 0 | 3 | 616 | 718 |
 | Australia | 71 | 0 | 0 | 318 | 389 |
 | (unknown) | 3 | 0 | 0 | 90 | 93 |
@@ -42,15 +42,9 @@ First 40 — have on-host grammar/dictionary data, so seeds are buildable locall
 
 | Language | ISO | Macroarea | Tier | rule_forms | grammar_files | dict |
 |----------|-----|-----------|:----:|-----------:|--------------:|:----:|
-| Harari | har | Africa | D | 1215 | 0 | — |
-| Kannada | kan | Eurasia | C | 413 | 5 | — |
-| Amdo Tibetan | adx | Eurasia | D | 380 | 68 | — |
 | Yele | yle | Papunesia | D | 182 | 106 | — |
-| Mauwake | mhl | Papunesia | D | 177 | 1 | — |
 | Nung (Myanmar) | nun | Eurasia | D | 150 | 2 | — |
 | Lonwolwol | crc | Papunesia | D | 104 | 0 | — |
-| Filomeno Mata Totonac | tlp | North America | D | 102 | 4 | — |
-| Occitan | oci | Eurasia | C | 91 | 0 | — |
 | Kono (Guinea) | knu | Africa | D | 64 | 0 | — |
 | Jehai | jhi | Eurasia | D | 63 | 0 | — |
 | Mandara | tbf | Papunesia | D | 60 | 1 | — |
@@ -62,7 +56,6 @@ First 40 — have on-host grammar/dictionary data, so seeds are buildable locall
 | Bafut | bfd | Africa | D | 44 | 1 | — |
 | Kagayanen | cgc | Papunesia | D | 42 | 0 | — |
 | Paiwan | pwn | Papunesia | D | 40 | 2 | Y |
-| Tumbuka | tum | Africa | C | 39 | 3 | — |
 | Interlingue (Occidental) | ile |  | D | 38 | 0 | — |
 | Zauzou | zal | Eurasia | D | 37 | 0 | — |
 | Chipaya | cap | South America | D | 36 | 17 | — |
@@ -82,6 +75,13 @@ First 40 — have on-host grammar/dictionary data, so seeds are buildable locall
 | Yaqui | yaq | North America | D | 28 | 1 | — |
 | Urim | uri | Papunesia | D | 26 | 96 | — |
 | Kemezung | dmo | Africa | D | 26 | 1 | — |
+| Magi | gkd | Papunesia | D | 24 | 0 | — |
+| Apurinã | apu | South America | D | 23 | 4 | Y |
+| Phola | ypg | Eurasia | D | 23 | 1 | — |
+| Bench | bcq | Africa | D | 23 | 1 | — |
+| Worodougou | jud | Africa | D | 23 | 1 | — |
+| Lakkia | lbc | Eurasia | D | 23 | 0 | — |
+| Yapese | yap | Papunesia | D | 22 | 4 | — |
 
 ## Caveats — ISO 639-3 code normalization required
 

@@ -154,6 +154,29 @@ inflection in their grammars. No GPU used; sci-novelty ingest untouched.
 **Net Step-1 result:** Tier A **1,249 → 1,254** once PR #52 merges (+5 genuinely new). The big
 extractable backlog was already landed; the lever with real headroom is **Step 2 (seeds)**.
 
+### 5.4 Step 2 — seeds from local grammar chunks (2026-11-16)
+
+Harvested verified `(form→lemma)` seed pairs from the paradigm chunks already extracted on
+corpus-host (`tools/harvest_seeds_from_chunks.py`): rule-less languages only, open classes only
+(nouns/verbs/adjectives — pronouns/articles are suppletive and would teach *wrong*
+lemmatization), standard-modern variety, with noise filters (markup tags, morpheme-boundary
+hyphens, script mismatch, multiword, OCR artefacts). Pairs feed `SeedRepo` →
+`NeuralGenerator._exemplars`, same mechanism as the web seeds.
+
+**Honest ceiling finding:** of 1,971 chunk languages, **1,256 are already Tier A** and **~706
+have too few clean inflection pairs**; only **~9 rule-less languages** clear the bar, and after
+quality review **6** are trustworthy: **oci** (Occitan verbs), **ike** (Inuktitut noun cases),
+**str** (N. Straits Salish verbs), **xaa** (Andalusian Arabic nouns), **mhl** (Mauwake),
+**tum** (Tumbuka). Tier B **1 → 7**. The grammar-extraction data is essentially *consumed by
+Tier A*; the rule-less remainder is sparse/noisy. The `~1,800 "seed-buildable"` figure from the
+inventory (`has_dictionary`/`grammar_files` flags) **overcounts** — those flags do not imply
+clean `(form,lemma)` inflection pairs exist.
+
+**Conclusion — the real Tier-B lever is external verified sources**, not local data: UniMorph
+(~170 langs, millions of gold paradigms) + Universal Dependencies (~150 langs, gold lemmas),
+both reachable from the host. That is the deferred bulk-sourcing option and the recommended next
+step for scaling Tier B beyond a handful.
+
 ## Open threads / future work
 - Bulk auto-seeding from UniMorph (~170 langs, verified paradigms) + Universal Dependencies
   (~150 langs, gold lemmas) + kaikki/Wiktextract (thousands, noisier) — all reachable from host.

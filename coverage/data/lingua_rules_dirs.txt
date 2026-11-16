@@ -13,6 +13,7 @@ acr
 adi
 adl
 adn
+adx
 ady
 aeb
 aey
@@ -388,6 +389,7 @@ gyd
 gyi
 gym
 hac
+har
 hat
 hau
 haw
@@ -467,6 +469,7 @@ jqr
 jra
 jup
 kal
+kan
 kas
 kat
 kav
@@ -932,6 +935,7 @@ sea
 sed
 see
 sei
+ser
 set
 sga
 sgh
@@ -1044,6 +1048,7 @@ tkr
 tku
 tli
 tlm
+tlp
 tmb
 tmr
 tna
