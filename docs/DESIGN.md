@@ -124,6 +124,29 @@ seed-buildable** languages instead, to maximize new coverage rather than duplica
 Artifacts: `coverage/build_coverage_map.py` (reproducible), `coverage/glottolog_coverage.csv`
 (8,624-row per-language routing), `coverage/COVERAGE.md` (report), `coverage/data/` (inputs).
 
+### 5.3 Step 1 executed — compiled 298 extractable languages into Tier A (2026-11-16)
+
+The 402 "extractable-not-compiled" languages already had paradigm chunks extracted on
+corpus-host (`/mnt/text-corpus/grammar_rules/chunks/<iso>/`, `rule_forms>0`) but were never
+synthesized. Ran the existing deterministic, CPU-only synthesis harness
+(`corpus-host-infra/text-corpus-tools/grammar_rules/batch_conversion/pipeline.py`) locally over
+400 of them (2 had no host chunks): `synthesize.py` → `lint_language` → full golden-test pass.
+
+**Result: 298 OK**, 97 `nothing_usable` (no standard-modern paradigms survived filtering), 5
+`test_failed` (har 2/569, kan 5/122, adx 30/106, tlp 6/40, ser 5/8 — deferred for salvage).
+Each OK language gets `rules/<iso>/` + `tests/<iso>/` validated by construction (includes
+Sumerian, Navajo, Chechen, and many low-resource languages). Committed to lingua-rules branch
+`grammar-rules-extractable-fill` (`rules/` 958 → 1,256).
+
+**Coverage impact:** Tier A **951 → 1,249** (+298), real lemmatization **11.0% → 14.5%**;
+extractable-not-compiled **402 → 104**. No GPU used (synthesis is pure CPU over pre-extracted
+chunks), so the sci-novelty ingest was untouched.
+
+Follow-ups: salvage the 5 test_failed (mark the few failing cells as exceptions — the pipeline's
+own mechanism for irregulars); the 97 nothing_usable mostly lack standard-modern inflection in
+their grammars. Next coverage lever = Step 2 (seeds for the ~1,800 remaining rule-less but
+seed-buildable languages).
+
 ## Open threads / future work
 - Bulk auto-seeding from UniMorph (~170 langs, verified paradigms) + Universal Dependencies
   (~150 langs, gold lemmas) + kaikki/Wiktextract (thousands, noisier) — all reachable from host.

@@ -8,19 +8,19 @@ Tiers: **A** rule-based (deterministic, inverts lingua-rules) · **B** seed few-
 
 | Tier | All languages | % | Living only | % (living) |
 |------|--------------:|---|------------:|-----------:|
-| A rule-based | 951 | 11.0% | 857 | 11.6% |
+| A rule-based | 1,249 | 14.5% | 1,112 | 15.0% |
 | B seed few-shot | 1 | 0.0% | 1 | 0.0% |
-| C zero-shot (est.) | 68 | 0.8% | 67 | 0.9% |
-| D fallback | 7,604 | 88.2% | 6,465 | 87.5% |
-| **A+B (real lemmatization)** | **952** | **11.0%** | **858** | **11.6%** |
-| **A+B+C (some capability)** | **1,020** | **11.8%** | **925** | **12.5%** |
+| C zero-shot (est.) | 57 | 0.7% | 56 | 0.8% |
+| D fallback | 7,317 | 84.8% | 6,221 | 84.2% |
+| **A+B (real lemmatization)** | **1,250** | **14.5%** | **1,113** | **15.1%** |
+| **A+B+C (some capability)** | **1,307** | **15.2%** | **1,169** | **15.8%** |
 
 ## Gap analysis — fillable vs dark
 
-- **Rules extractable but not yet compiled into lingua-rules:** 402 languages have `rule_forms>0` in the local inventory but no committed `.lp` rules → **Tier-A candidates** (upgrade path).
-- **Seed-buildable gaps:** 2,100 languages in Tier C/D have local structured morphology (grammar files / dictionary / extracted rule forms) → **seeds could be built from on-host data without web search.**
-  - of which Tier D (no capability today): 2,046
-  - of which Tier C (would upgrade zero-shot→measured): 54
+- **Rules extractable but not yet compiled into lingua-rules:** 104 languages have `rule_forms>0` in the local inventory but no committed `.lp` rules → **Tier-A candidates** (upgrade path).
+- **Seed-buildable gaps:** 1,802 languages in Tier C/D have local structured morphology (grammar files / dictionary / extracted rule forms) → **seeds could be built from on-host data without web search.**
+  - of which Tier D (no capability today): 1,759
+  - of which Tier C (would upgrade zero-shot→measured): 43
 - **Dark long tail:** 5,558 Tier-D languages with *no* local morphology and not in FLORES-200 — genuinely resourceless (many extinct/unwritten); these rely on the fallback.
 - Note: 7 seed language(s) also have rules (routed to A; seed is redundant there).
 
@@ -28,12 +28,12 @@ Tiers: **A** rule-based (deterministic, inverts lingua-rules) · **B** seed few-
 
 | Macroarea | A | B | C | D | Total |
 |-----------|--:|--:|--:|--:|------:|
-| Africa | 210 | 0 | 22 | 2143 | 2375 |
-| Papunesia | 197 | 0 | 9 | 2018 | 2224 |
-| Eurasia | 291 | 1 | 33 | 1705 | 2030 |
-| North America | 126 | 0 | 1 | 668 | 795 |
-| South America | 66 | 0 | 3 | 649 | 718 |
-| Australia | 58 | 0 | 0 | 331 | 389 |
+| Africa | 265 | 0 | 19 | 2091 | 2375 |
+| Papunesia | 289 | 0 | 7 | 1928 | 2224 |
+| Eurasia | 367 | 1 | 28 | 1634 | 2030 |
+| North America | 155 | 0 | 0 | 640 | 795 |
+| South America | 99 | 0 | 3 | 616 | 718 |
+| Australia | 71 | 0 | 0 | 318 | 389 |
 | (unknown) | 3 | 0 | 0 | 90 | 93 |
 
 ## Top seed-buildable targets (living, Tier C/D, ranked by local material)
@@ -63,11 +63,9 @@ First 40 — have on-host grammar/dictionary data, so seeds are buildable locall
 | Kagayanen | cgc | Papunesia | D | 42 | 0 | — |
 | Paiwan | pwn | Papunesia | D | 40 | 2 | Y |
 | Tumbuka | tum | Africa | C | 39 | 3 | — |
-| Northern Bobo Madaré | bbo | Africa | D | 39 | 0 | — |
 | Interlingue (Occidental) | ile |  | D | 38 | 0 | — |
 | Zauzou | zal | Eurasia | D | 37 | 0 | — |
 | Chipaya | cap | South America | D | 36 | 17 | — |
-| Kesawai | xes | Papunesia | D | 36 | 1 | — |
 | Suabo | szp | Papunesia | D | 35 | 0 | — |
 | Zoogocho Zapotec | zpq | North America | D | 34 | 10 | — |
 | Southern Sotho | sot | Africa | C | 34 | 5 | — |
@@ -80,8 +78,10 @@ First 40 — have on-host grammar/dictionary data, so seeds are buildable locall
 | Araki | akr | Papunesia | D | 30 | 1 | — |
 | Caddo | cad | North America | D | 29 | 116 | — |
 | Arikara | ari | North America | D | 29 | 59 | — |
-| Hadza | hts | Africa | D | 29 | 36 | — |
-| Bugawac | buk | Papunesia | D | 29 | 1 | — |
+| Sabanê | sae | South America | D | 28 | 1 | — |
+| Yaqui | yaq | North America | D | 28 | 1 | — |
+| Urim | uri | Papunesia | D | 26 | 96 | — |
+| Kemezung | dmo | Africa | D | 26 | 1 | — |
 
 ## Caveats — ISO 639-3 code normalization required
 

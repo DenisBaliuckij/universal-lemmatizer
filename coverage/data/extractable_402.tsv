@@ -1,0 +1,403 @@
+iso	glottocode	name	macroarea	rule_forms	grammar_files	has_dict
+har	hara1271	Harari	Africa	1215	0	0
+kan	nucl1305	Kannada	Eurasia	413	5	0
+adx	amdo1237	Amdo Tibetan	Eurasia	380	68	0
+yle	yele1255	Yele	Papunesia	182	106	0
+mhl	mauw1238	Mauwake	Papunesia	177	1	0
+nun	nung1282	Nung (Myanmar)	Eurasia	150	2	0
+crc	lonw1238	Lonwolwol	Papunesia	104	0	0
+tlp	filo1235	Filomeno Mata Totonac	North America	102	4	0
+oci	occi1239	Occitan	Eurasia	91	0	0
+str	stra1244	Northern Straits Salish	North America	76	2	0
+knu	kono1267	Kono (Guinea)	Africa	64	0	0
+jhi	jeha1242	Jehai	Eurasia	63	0	0
+tbf	mand1440	Mandara	Papunesia	60	1	0
+syc	clas1252	Classical Syriac	Eurasia	55	14	0
+ers	ersu1241	Ersu	Eurasia	54	18	0
+nyy	nyak1260	Nyakyusa-Ngonde	Africa	54	0	0
+mkw	kitu1245	Kituba (Congo)	Africa	49	2	0
+jbo	lojb1234	Lojban	North America	49	1	0
+kvc	kove1237	Kove	Papunesia	48	2	0
+bfd	bafu1246	Bafut	Africa	44	1	0
+cgc	kaga1256	Kagayanen	Papunesia	42	0	0
+pwn	paiw1248	Paiwan	Papunesia	40	2	1
+tum	tumb1250	Tumbuka	Africa	39	3	0
+bbo	nort2819	Northern Bobo Madaré	Africa	39	0	0
+ile	inte1260	Interlingue (Occidental)		38	0	0
+zal	zauz1238	Zauzou	Eurasia	37	0	0
+cap	chip1262	Chipaya	South America	36	17	0
+xes	kesa1244	Kesawai	Papunesia	36	1	0
+szp	suab1238	Suabo	Papunesia	35	0	0
+zpq	zoog1238	Zoogocho Zapotec	North America	34	10	0
+sot	sout2807	Southern Sotho	Africa	34	5	0
+tin	tind1238	Tindi	Eurasia	34	0	0
+alu	area1240	'Are'are	Papunesia	33	0	0
+xmf	ming1252	Mingrelian	Eurasia	32	25	0
+duo	dupa1235	Dupaninan Agta	Papunesia	32	3	1
+bfs	sout2730	Southern Bai	Eurasia	31	5	0
+nnr	naru1238	Narungga	Australia	30	3	0
+akr	arak1252	Araki	Papunesia	30	1	0
+cad	cadd1256	Caddo	North America	29	116	0
+ari	arik1262	Arikara	North America	29	59	0
+tpn	tupi1273	Tupinambá	South America	29	56	0
+hts	hadz1240	Hadza	Africa	29	36	0
+buk	buga1250	Bugawac	Papunesia	29	1	0
+bch	bari1286	Bariai	Papunesia	29	1	0
+xpu	puni1241	Punic	Africa	29	0	0
+sae	saba1268	Sabanê	South America	28	1	0
+yaq	yaqu1251	Yaqui	North America	28	1	0
+tub	tuba1278	Tübatulabal	North America	28	1	0
+nmb	bign1238	Big Nambas	Papunesia	28	1	0
+nca	iyoo1238	Iyo	Papunesia	28	1	0
+tow	jeme1245	Towa	North America	28	1	0
+ndv	ndut1239	Ndut	Africa	28	0	0
+dtp	cent2100	Kadazan Dusun	Papunesia	28	0	0
+bhu	bhun1242	Bhunjia	Eurasia	28	0	0
+sln	sali1253	Salinan	North America	27	33	0
+eya	eyak1241	Eyak	North America	27	14	0
+kxc	kons1243	Konso	Africa	27	5	0
+tac	lowl1265	Western Tarahumara	North America	27	3	0
+buy	bull1247	Bullom So	Africa	27	2	1
+peq	sout2984	Southern Pomo	North America	27	2	0
+tca	ticu1245	Ticuna	South America	27	1	0
+met	mato1252	Mato	Papunesia	27	1	0
+tob	toba1269	Toba	South America	27	0	0
+klx	kolu1245	Koluwawa	Papunesia	27	0	0
+uri	urim1252	Urim	Papunesia	26	96	0
+gvr	guru1261	Gurung	Eurasia	26	78	0
+cop	copt1239	Coptic	Africa	26	10	0
+csi	coas1301	Coast Miwok	North America	26	7	0
+ktg	kalk1246	Kalkatungu	Australia	26	5	0
+kub	kute1248	Kutep	Africa	26	2	0
+dmo	keme1240	Kemezung	Africa	26	1	0
+kpm	koho1244	Koho	Eurasia	26	1	0
+mak	maka1311	Makasar	Papunesia	26	1	0
+wms	wamb1259	Wambon	Papunesia	26	1	0
+mko	ming1254	Mingang Doso	Africa	26	0	0
+xem	kemb1249	Mateq	Papunesia	26	0	0
+mrh	mara1382	Mara	Eurasia	25	21	0
+wpc	maco1239	Maco	South America	25	20	0
+kvq	geba1237	Geba Karen	Eurasia	25	3	0
+irh	irar1238	Irarutu	Papunesia	25	2	0
+pae	pagi1243	Pagibete	Africa	25	1	0
+nse	nsen1242	Nsenga	Africa	25	1	0
+xng	midd1351	Middle Mongol	Eurasia	25	1	0
+gdd	geda1237	Gedaged	Papunesia	25	1	0
+apb	saaa1240	Sa'a	Papunesia	25	1	0
+baa	baba1268	Babatana	Papunesia	25	0	0
+xar	kara1497	Karami	Papunesia	24	190	0
+aau	abau1245	Abau	Papunesia	24	7	0
+kxo	kano1245	Kanoé	South America	24	5	0
+xbi	komb1272	Kombio	Papunesia	24	3	0
+mjg	huzh1238	Mongghul	Eurasia	24	3	0
+apy	apal1257	Apalaí	South America	24	2	0
+gvn	kuku1273	Kuku-Yalanji	Australia	24	2	0
+iow	iowa1245	Iowa-Oto	North America	24	2	0
+bkk	brok1247	Brokskat	Eurasia	24	2	1
+bwr	bura1292	Bura-Pabir	Africa	24	1	0
+pov	uppe1455	Upper Guinea Crioulo	Africa	24	1	0
+pmx	poum1235	Poumei Naga	Eurasia	24	0	0
+kav	nucl1668	Katukína	South America	24	0	0
+bug	bugi1244	Buginese	Papunesia	24	0	0
+gkd	magi1243	Magi	Papunesia	24	0	0
+apu	apur1254	Apurinã	South America	23	4	1
+wyb	wang1291	Ngiyambaa	Australia	23	2	0
+tso	tson1249	Tsonga	Africa	23	2	0
+thv	taha1241	Tahaggart Tamahaq	Africa	23	2	0
+yly	nyal1254	Belep	Papunesia	23	2	0
+huu	muru1274	Murui Huitoto	South America	23	1	0
+ypg	phol1237	Phola	Eurasia	23	1	0
+kog	cogu1240	Cogui	South America	23	1	0
+bcq	benc1235	Bench	Africa	23	1	0
+jud	woro1256	Worodougou	Africa	23	1	0
+mle	mana1298	Manambu	Papunesia	23	1	0
+lbc	lakk1238	Lakkia	Eurasia	23	0	0
+pbv	pnar1238	Pnar	Eurasia	23	0	0
+mkt	vama1243	Vamale	Papunesia	23	0	0
+txg	tang1334	Tangut	Eurasia	22	61	0
+yap	yape1248	Yapese	Papunesia	22	4	0
+pab	pare1272	Parecís	South America	22	3	1
+tta	tute1247	Tutelo	North America	22	2	1
+hbn	heib1243	Ebang	Africa	22	1	0
+gnd	zulg1242	Zulgo-Gemzek	Africa	22	1	0
+nsn	neha1247	Nehan	Papunesia	22	1	0
+cir	tiri1258	Tiri-Mea	Papunesia	22	1	0
+umg	umbu1256	Umbuygamu	Australia	22	0	0
+fam	famm1241	Fam	Africa	22	0	0
+ttv	tita1241	Titan	Papunesia	22	0	0
+duc	duna1248	Duna	Papunesia	21	155	0
+adl	galo1242	Galo	Eurasia	21	109	0
+yue	yuec1235	Yue Chinese	Eurasia	21	3	0
+mkv	mafe1237	Mafea	Papunesia	21	1	1
+mky	east2440	East Makian	Papunesia	21	1	0
+qui	quil1240	Quileute	North America	21	1	0
+bex	jurm1239	Jur Modo	Africa	21	0	0
+pwi	patw1250	Patwin	North America	21	0	0
+mqb	mbuk1243	Mbuko	Africa	21	0	0
+bnj	east2482	Eastern Tawbuid	Papunesia	21	0	0
+kla	klam1254	Klamath-Modoc	North America	20	118	1
+ctu	chol1282	Chol	North America	20	73	1
+kjb	qanj1241	Q'anjob'al	North America	20	54	0
+jup	hupd1244	Hup	South America	20	23	0
+ktn	kari1311	Karitiana	South America	20	21	0
+sru	suru1262	Suruí	South America	20	5	0
+lin	ling1263	Kinshasa Lingala	Africa	20	5	0
+mal	mala1464	Malayalam	Eurasia	20	4	0
+nhb	beng1286	Beng	Africa	20	2	0
+lao	laoo1244	Lao	Eurasia	20	1	0
+mrw	mara1404	Maranao	Papunesia	20	1	0
+kxa	kair1263	Kairiru	Papunesia	20	1	0
+nlz	nalo1235	Nalögo	Papunesia	20	1	0
+kne	kank1243	Kankanaey	Papunesia	20	1	0
+yoy	yoyy1238	Yoy	Eurasia	20	0	0
+toj	tojo1241	Tojolabal	North America	19	22	0
+btx	bata1293	Batak Karo	Papunesia	19	3	0
+kjz	bumt1240	Bumthangkha	Eurasia	19	2	1
+bjg	bidy1244	Kanyaki-Kagbaaga-Kajoko Bidyogo	Africa	19	2	0
+nal	nali1244	Nalik	Papunesia	19	1	0
+bis	bisl1239	Bislama	Papunesia	19	1	0
+hoz	hozo1236	Hozo	Africa	19	1	0
+mme	maee1241	Tirax	Papunesia	19	0	0
+wbl	wakh1245	Wakhi	Eurasia	19	0	0
+nll	niha1238	Nihali	Eurasia	18	120	0
+hru	hrus1242	Hruso	Eurasia	18	109	0
+abi	abid1235	Abidji	Africa	18	104	0
+yaa	yami1256	Yaminahua	South America	18	35	0
+och	oldc1244	Old Chinese	Eurasia	18	26	0
+ntj	ngaa1240	Ngaanyatjarra	Australia	18	18	0
+cao	chac1251	Chácobo	South America	18	6	0
+mnk	mand1436	Mandinka	Africa	18	5	0
+zoh	chim1300	Chimalapa Zoque	North America	18	3	0
+vku	kurr1243	Kurrama	Australia	18	2	0
+teh	tehu1242	Tehuelche	South America	18	1	0
+kht	kham1290	Khamti	Eurasia	18	1	0
+brb	lave1249	Brao	Eurasia	18	1	0
+bcu	awad1244	Awad Bing	Papunesia	18	1	0
+urd	urdu1245	Urdu	Eurasia	18	1	0
+wes	came1254	Cameroon Pidgin	Africa	18	1	0
+chb	chib1270	Chibcha	South America	18	0	0
+ttr	tera1251	Tera	Africa	18	0	0
+bnp	bola1250	Bola	Papunesia	18	0	0
+anh	nend1239	Nend	Papunesia	18	0	0
+ido	idoo1234	Ido	Eurasia	18	0	0
+cid	chim1301	Chimariko	North America	17	11	0
+dif	dier1241	Dieri	Australia	17	5	0
+ike	east2534	Eastern Canadian Inuktitut	North America	17	5	0
+slu	sela1259	Selaru	Papunesia	17	2	0
+lbe	lakk1252	Lak	Eurasia	17	1	0
+kam	kamb1297	Kamba (Kenya)	Africa	17	1	0
+djj	djee1236	Djeebbana	Australia	17	1	0
+kdq	koch1250	Koch	Eurasia	16	94	0
+mri	maor1246	Maori	Papunesia	16	6	0
+agd	agar1252	Agarabi	Papunesia	16	3	0
+crx	carr1249	Central Carrier	North America	16	2	0
+log	logo1259	Logo	Africa	16	2	1
+mmc	mich1246	Michoacán Mazahua	North America	16	1	0
+pzn	para1302	Jejara Naga	Eurasia	16	1	0
+mdm	mayo1261	Mayogo	Africa	16	1	0
+abq	abaz1241	Abaza	Eurasia	16	1	0
+bhs	buwa1243	Buwal	Africa	16	1	0
+nia	nias1242	Nias	Papunesia	16	1	0
+tnl	lena1238	Lenakel	Papunesia	16	1	0
+kpj	kara1500	Karajá	South America	16	1	0
+emq	east2351	Eastern Muya	Eurasia	16	0	0
+ndi	samb1305	Samba Leko	Africa	16	0	0
+muo	nyon1241	Nyong	Africa	16	0	0
+pbb	paez1247	Páez	South America	15	59	0
+clk	idum1241	Idu	Eurasia	15	38	0
+tpj	tapi1253	Tapieté	South America	15	15	0
+pmy	papu1250	Papuan Malay	Papunesia	15	7	0
+fon	fonn1241	Fon	Africa	15	3	0
+oka	okan1243	Okanagan	North America	15	2	0
+kij	kili1267	Kilivila	Papunesia	15	2	0
+pcc	bouy1240	Bouyei	Eurasia	15	1	0
+ykh	kham1281	Khamnigan Mongol	Eurasia	15	1	0
+kbm	iwal1237	Iwal	Papunesia	15	1	0
+chw	chuw1238	Chuwabu	Africa	15	0	0
+ssg	seim1238	Seimat	Papunesia	15	0	0
+erk	sout2856	Nafsan	Papunesia	15	0	0
+msn	vure1239	Vurës	Papunesia	15	0	0
+vra	vera1241	Vera'a	Papunesia	15	0	0
+tyn	komb1274	Kombai	Papunesia	15	0	0
+ape	buki1249	Bukiyip	Papunesia	14	12	0
+oym	waya1270	Wayampi	South America	14	4	0
+sed	seda1262	Sedang	Eurasia	14	3	0
+omg	omag1248	Omagua	South America	14	1	0
+pqa	paaa1242	Pa'a	Africa	14	1	0
+mhy	maan1238	Ma'anyan	Papunesia	14	1	0
+jmd	yamd1240	Yamdena	Papunesia	14	1	0
+ubu	umbu1258	Umbu-Ungu	Papunesia	14	1	0
+qpp	pais1238	Paisaci Prakrit	Eurasia	14	1	0
+mfq	moba1244	Moba	Africa	14	0	0
+jgo	ngom1272	Ngomba	Africa	14	0	0
+uiv	iyiv1238	Iyive	Africa	14	0	0
+flh	foau1240	Abawiri	Papunesia	14	0	0
+xal	kalm1243	Oirad-Kalmyk-Darkhat	Eurasia	14	0	0
+gbj	bodo1267	Bodo Gadaba	Eurasia	14	0	0
+tdj	taji1246	Tajio	Papunesia	14	0	0
+ojv	onto1237	Luangiua	Papunesia	14	0	0
+ynn	yana1271	Yana	North America	13	90	0
+adn	adan1251	Adang	Papunesia	13	12	0
+yha	baha1256	Baha Buyang	Eurasia	13	1	0
+stt	bude1236	Budeh Stieng	Eurasia	13	1	0
+xed	hdii1240	Hdi	Africa	13	1	0
+mtd	mual1241	Mualang	Papunesia	13	1	0
+njh	loth1237	Lotha Naga	Eurasia	13	0	0
+rmb	remb1249	Rembarrnga	Australia	13	0	0
+myh	maka1318	Makah	North America	13	0	0
+zmr	mara1386	Maranunggu	Australia	12	111	0
+ixl	ixil1251	Ixil	North America	12	103	0
+wba	wara1303	Warao	South America	12	20	0
+mbf	baba1267	Baba Malay	Eurasia	12	8	0
+kxm	nort2684	Northern Khmer	Eurasia	12	4	0
+gmm	gbay1281	Gbaya-Mbodomo	Africa	12	2	0
+sea	sema1266	Semai	Eurasia	12	2	0
+bye	pouy1238	Pouye	Papunesia	12	1	0
+etu	ejag1239	Ejagham	Africa	12	1	0
+shn	shan1277	Shan	Eurasia	12	1	0
+wnd	wand1263	Wandarang	Australia	12	1	1
+phn	phoe1239	Phoenician	Eurasia	12	1	0
+ibh	biha1246	Bih	Eurasia	12	1	0
+sll	salt1242	Salt-Yui	Papunesia	12	1	0
+ams	sout2954	Southern Amami-Oshima	Eurasia	12	1	0
+mcm	mala1533	Malacca-Batavia Portuguese Creole	Eurasia	12	1	0
+vai	vaii1241	Vai	Africa	12	1	0
+wos	hang1263	Hanga Hundi	Papunesia	12	1	0
+lua	luba1249	Luba-Lulua	Africa	12	0	0
+auh	aush1241	Aushi	Africa	12	0	0
+bov	tuwu1238	Tuwuli	Africa	12	0	0
+mbs	sara1327	Sarangani Manobo	Papunesia	12	0	0
+ifb	bata1298	Batad Ifugao	Papunesia	12	0	0
+srm	sara1340	Saramaccan	South America	12	0	0
+mev	mann1248	Mann	Africa	12	0	0
+kjg	khmu1256	Khmu	Eurasia	11	92	0
+sis	sius1254	Siuslaw	North America	11	79	0
+lis	lisu1250	Lisu	Eurasia	11	45	0
+klr	khal1275	Khaling	Eurasia	11	16	0
+tha	thai1261	Thai	Eurasia	11	4	0
+taj	east2347	Eastern Tamang	Eurasia	11	3	0
+pll	shwe1236	Shwe Palaung	Eurasia	11	3	0
+aul	aulu1238	Aulua	Papunesia	11	3	1
+apn	apin1244	Apinayé	South America	11	3	0
+sce	dong1285	Dongxiang	Eurasia	11	2	0
+vie	viet1252	Vietnamese	Eurasia	11	2	0
+wgu	wira1265	Wirangu	Australia	11	1	0
+wit	wint1259	Wintu	North America	11	1	0
+bvr	bura1267	Burarra	Australia	11	1	0
+xaw	kawa1283	Kawaiisu	North America	11	0	0
+thx	thee1240	The	Eurasia	11	0	0
+oyb	oyyy1238	Oy	Eurasia	11	0	0
+tna	taca1256	Tacana	South America	10	18	0
+xak	maku1246	Máku	South America	10	4	0
+kmn	awtu1239	Awtuw	Papunesia	10	3	0
+hsn	xian1251	Xiang Chinese	Eurasia	10	2	0
+dyy	dyaa1242	Dyaabugay	Australia	10	1	0
+ona	onaa1245	Selk'nam	South America	10	1	0
+loz	lozi1239	Lozi	Africa	10	1	0
+ncg	nisg1240	Nisga'a	North America	10	1	0
+khq	koyr1240	Koyra Chiini Songhay	Africa	10	1	0
+max	nort2828	North Moluccan Malay	Papunesia	10	1	0
+mva	mana1295	Manam	Papunesia	10	1	0
+bll	bilo1248	Biloxi	North America	10	1	0
+wir	wira1264	Wiraféd	South America	10	0	0
+jiq	guan1266	Khroskyabs	Eurasia	10	0	0
+xsa	saba1279	Sabaic	Eurasia	10	0	0
+mnv	renn1242	Rennell-Bellona	Papunesia	10	0	0
+swf	sere1264	Sere	Africa	9	106	0
+wrs	wari1266	Waris	Papunesia	9	83	0
+rji	raji1240	Raji	Eurasia	9	66	0
+kbe	kanj1260	Kanju	Australia	9	32	0
+yrb	yare1248	Yareba	Papunesia	9	9	0
+lzh	lite1248	Classical Chinese	Eurasia	9	7	0
+blr	blan1242	Blang	Eurasia	9	3	0
+fuy	fuyu1242	Fuyug	Papunesia	9	2	0
+dao	daai1236	Daai Chin	Eurasia	9	2	0
+ser	serr1255	Serrano	North America	9	2	0
+kbh	cams1241	Camsá	South America	9	1	0
+umd	umbi1243	Umbindhamu	Australia	9	1	0
+anl	anuu1241	Anu-Hkongso	Eurasia	9	1	0
+hak	hakk1236	Hakka Chinese	Eurasia	9	1	0
+khb	luuu1242	Lü	Eurasia	9	1	0
+xna	anci1245	Ancient North Arabian	Eurasia	9	1	0
+cjm	east2563	Eastern Cham	Eurasia	9	1	0
+mlu	toab1237	To'abaita	Papunesia	9	1	0
+auy	awiy1238	Awiyaana	Papunesia	9	1	0
+kbq	kama1370	Kamano	Papunesia	9	1	0
+owl	oldw1239	Old-Middle Welsh	Eurasia	9	1	0
+pdu	kaya1315	Kayan Lahwi	Eurasia	9	0	0
+sjl	saja1240	Sajolang	Eurasia	9	0	0
+iba	iban1264	Iban	Papunesia	9	0	0
+tet	tetu1245	Tetum	Papunesia	9	0	0
+nas	naas1242	Naasioi	Papunesia	9	0	0
+crb	isla1278	Kalinago	North America	9	0	0
+dem	demm1245	Dem	Papunesia	8	219	0
+ykg	nort2745	Northern Yukaghir	Eurasia	8	4	0
+lwl	east2330	Eastern Lawa	Eurasia	8	2	0
+tdt	tetu1246	Tetun Dili	Papunesia	8	2	0
+kew	west2599	West Kewa	Papunesia	8	2	0
+ram	cane1242	Central-Southern Timbira	South America	8	2	0
+yba	yala1263	Yala	Africa	8	1	0
+yad	yagu1244	Yagua	South America	8	1	0
+nan	minn1241	Min Nan Chinese	Eurasia	8	0	0
+hmv	hmon1332	Hmong Dô	Eurasia	8	0	0
+sza	seme1247	Semelai	Eurasia	8	0	0
+jra	jara1266	Jarai	Eurasia	8	0	0
+pnk	paun1241	Paunaka	South America	8	0	0
+ami	amis1246	Amis	Papunesia	7	108	0
+uli	ulit1238	Ulithian	Papunesia	7	2	0
+gby	gbar1246	Gbari	Africa	7	1	0
+jar	jara1263	Jarawa (Nigeria)	Africa	7	1	0
+tzn	tugu1245	Tugun	Papunesia	7	1	1
+uvl	lote1237	Lote	Papunesia	7	1	0
+mpw	mapi1252	Mapidian-Mawayana	South America	7	1	0
+idb	dama1278	Daman-Diu Portuguese	Eurasia	7	1	0
+bqj	band1340	Bandial	Africa	7	0	0
+bdm	budu1265	Buduma	Africa	7	0	0
+ors	oran1259	Orang Seletar	Eurasia	7	0	0
+szn	sula1248	Sula	Papunesia	7	0	0
+owi	owin1240	Owiniga	Papunesia	6	92	0
+cmn	mand1415	Mandarin Chinese	Eurasia	6	59	0
+hus	huas1242	Huastec	North America	6	29	0
+hsf	huas1256	Huastec, Southeastern	North America	6	29	0
+kgk	kaiw1246	Kaiwá	South America	6	12	0
+taf	tapi1254	Tapirapé	South America	6	11	0
+yab	yuhu1238	Yuhup	South America	6	9	0
+ase	amer1248	American Sign Language	North America	6	8	0
+xwa	kwaz1243	Kwaza	South America	6	6	0
+cbd	cari1279	Carijona	South America	6	3	0
+kxf	manu1255	Manumanaw Karen	Eurasia	6	2	0
+fap	palo1243	Palor	Africa	6	1	0
+lag	lang1320	Langi	Africa	6	1	0
+ndc	ndau1241	Ndau	Africa	6	1	0
+cjh	uppe1439	Upper Chehalis	North America	6	1	0
+kyl	kala1400	Central Kalapuya	North America	6	1	0
+kos	kosr1238	Kosraean	Papunesia	6	1	0
+rwo	rawa1267	Rawa	Papunesia	6	1	0
+gag	gaga1249	Gagauz	Eurasia	6	1	0
+jct	krym1236	Krymchak	Eurasia	6	1	0
+pkh	pank1249	Pangkhua	Eurasia	6	0	0
+dag	dagb1246	Dagbani	Africa	6	0	0
+nuj	nyol1238	Nyole	Africa	6	0	0
+piw	pimb1238	Pimbwe	Africa	6	0	0
+bmi	bagi1246	Bagirmi	Africa	6	0	0
+bbb	nucl1630	Barai	Papunesia	6	0	0
+aho	ahom1240	Ahom	Eurasia	6	0	0
+aio	aito1238	Aiton	Eurasia	6	0	0
+stk	aram1253	Arammba	Papunesia	6	0	0
+bra	braj1242	Braj	Eurasia	6	0	0
+hat	hait1244	Haitian	North America	5	3	0
+gqi	guiq1238	Guiqiong	Eurasia	5	2	0
+njb	noct1238	Nocte Naga	Eurasia	5	0	0
+tlm	tolo1255	Tolomako	Papunesia	5	0	0
+nci	clas1250	Classical Nahuatl	North America	4	116	0
+mya	nucl1310	Burmese	Eurasia	4	92	0
+omc	moch1259	Mochica	South America	4	37	0
+kwa	daww1239	Dâw	South America	4	8	0
+soq	kana1288	Kanasi	Papunesia	4	2	0
+gbw	kabi1260	Kabikabi	Australia	4	1	0
+kqn	kaon1241	Kaonde	Africa	4	1	0
+auc	waor1240	Waorani	South America	3	28	0
+abu	abur1243	Abure	Africa	3	0	0
+tbj	tian1237	Tiang	Papunesia	3	0	0
+dyu	dyul1238	Dyula	Africa	3	0	0
+pap	papi1253	Papiamento	South America	1	3	0
