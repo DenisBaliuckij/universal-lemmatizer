@@ -1,8 +1,8 @@
 """Live smoke tests for the neural paths against a REAL OpenAI-compatible backend
-(the lab GPU LLM on corpus-host). Skipped unless ULEMMA_LLM_URL is set, so offline and
+(the lab GPU LLM on the GPU host). Skipped unless ULEMMA_LLM_URL is set, so offline and
 CI runs are unaffected — these only fire where the GPU is actually reachable.
 
-On corpus-host (GPU at localhost), inside the HSE network so no data leaves:
+On the GPU host (GPU at localhost), inside the lab network so no data leaves:
 
     set -a; . scripts/lab-gpu.env; set +a
     PYTHONPATH=src python -m pytest tests/test_neural_live.py -v

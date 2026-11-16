@@ -1,7 +1,7 @@
 """Pluggable neural backend (OpenAI-compatible chat completions).
 
-Points at any OpenAI-compatible endpoint — in the lab, the local LLM on the GPU, so
-data never leaves the HSE network. Entirely optional: when no endpoint is configured
+Points at any OpenAI-compatible endpoint. Pointing it at a local/on-prem GPU model keeps
+text on your own network (nothing is sent to a third party). Entirely optional: when no endpoint is configured
 or the call fails, `complete` returns None and every neural path degrades gracefully
 to its interpretable counterpart (the pipeline never 500s for lack of a model).
 """

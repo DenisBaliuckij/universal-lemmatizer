@@ -12,7 +12,7 @@ Code mapping: UD treebank repos are UD_<Language>-<Treebank>; UD's own codes_and
 each language NAME -> (lcode, iso3). Repo listing uses the GitHub API (~3 calls); the .conllu files
 themselves are fetched from raw.githubusercontent.com (not API-rate-limited).
 
-Runs on corpus-host (reaches github). Usage mirrors the UniMorph harvester:
+Runs on the GPU host (reaches github). Usage mirrors the UniMorph harvester:
     python harvest_seeds_from_ud.py RULES_DIRS_FILE SEEN_ISO_FILE OUT_SEEDS OUT_GOLD \
         [--cache DIR] [--names GLOTTOLOG_CSV]
 SEEN_ISO_FILE = iso codes already seeded (so UD does not duplicate UniMorph); one per line.

@@ -1,0 +1,24 @@
+# CI: install the package and run the test suite on every push / MR.
+# The suite drives the real lingua-rules engine; we clone it so the Tier-A tests run
+# (tests skip gracefully if the checkout is absent, so a clone failure never fails CI).
+stages: [test]
+
+pytest:
+  stage: test
+  image: python:3.12-slim
+  variables:
+    ULEMMA_LINGUA_RULES: "$CI_PROJECT_DIR/.lingua-rules"
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  cache:
+    key: pip-$CI_COMMIT_REF_SLUG
+    paths: [.cache/pip]
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git >/dev/null
+    - pip install --cache-dir .cache/pip -e .
+    - git clone --depth 1 https://github.com/DenisBaliuckij/lingua-rules .lingua-rules || echo "lingua-rules unavailable; Tier-A tests will skip"
+    - pip install --cache-dir .cache/pip ./.lingua-rules || true
+  script:
+    - python -m pytest -q
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'

@@ -19,13 +19,13 @@ harvester. This sidesteps the 639-1->639-3 crosswalk AND skips the major languag
 Tier A), so what remains is exactly the rule-less long tail kaikki uniquely adds. Verified gold,
 no fabrication; noisier than UniMorph/UD so filters are applied strictly and ambiguous forms dropped.
 
-Runs on corpus-host (reaches kaikki.org). Streams the gz line-by-line (low RAM) and caps collected
+Runs on the GPU host (reaches kaikki.org). Streams the gz line-by-line (low RAM) and caps collected
 lemmas per language, so memory stays small despite the 25GB stream.
 
 Usage:
     # full dump (downloads to --cache if absent, else streams an existing local file):
     python harvest_seeds_from_kaikki.py RULES_DIRS_FILE SEEN_ISO_FILE OUT_SEEDS OUT_GOLD \
-        --dump /mnt/text-corpus/kaikki_harvest/raw-wiktextract-data.jsonl.gz [--names GLOTTOLOG_CSV]
+        --dump ./cache/kaikki/raw-wiktextract-data.jsonl.gz [--names GLOTTOLOG_CSV]
     # validate parsing on a small local file (e.g. the Simple-English extract):
     python harvest_seeds_from_kaikki.py RULES_DIRS_FILE SEEN_ISO_FILE OUT OUT --sample FILE.jsonl
 """

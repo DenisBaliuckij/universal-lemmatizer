@@ -41,7 +41,7 @@ seeds stay strictly same-language. Residual errors include occasional seed-lemma
    mark it SKIPPED with the reason and move on — never fabricate morphology.
 3. Write 8 verified pairs to `src/unilemma/seeds/<iso>.tsv`, and 5-6 *disjoint* verified pairs to
    `benchmarks/gold/<iso>.tsv`. Add the iso->name entry to NAMES in `benchmarks/eval_seeds.py`.
-4. Sync the repo to corpus-host (`~/unilemma-lab`), commit locally.
+4. Sync the repo to the GPU host (`a working directory`), commit locally.
 5. Every 3 languages (and at the end): run `benchmarks/eval_seeds.py` on the GPU (detached),
    record the per-language zero-shot vs seeded deltas here.
 6. Update DONE / SKIPPED below. When QUEUE is exhausted: final self-test, commit, write a
@@ -77,7 +77,7 @@ amh (Amharic) · som (Somali) · quz (Quechua) · grn (Guarani)
 
 ## NOTES
 - Self-test harness: `benchmarks/eval_seeds.py`; results append to `benchmarks/results.tsv`
-  and the host log `~/unilemma-lab/selftest.log`.
+  and the host log `a working directory/selftest.log`.
 - Only same-language seeds help (measured); never add cross-lingual exemplars.
 - Keep the host gentle: the self-test nices itself and sleeps between GPU calls; the
   sci-novelty world-vector ingest is running on the same GPU — do not add heavy parallel load.

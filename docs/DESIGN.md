@@ -7,7 +7,7 @@
 
 A **universal lemmatizer**: given arbitrary text, detect its language, then reduce each word
 to its lemma (dictionary/citation form) — for *any* language, falling back gracefully when a
-language has no dedicated resources. Built for НИУ ВШЭ / ЛАНС multilingual corpus work;
+language has no dedicated resources. Built for the lab multilingual corpus work;
 neural paths run on the lab GPU so text stays on-site.
 
 Package `unilemma` (repo `C:\Repositories\universal-lemmatizer`, git `main`). Draws on three
@@ -39,9 +39,9 @@ Env: `ULEMMA_LLM_URL/MODEL/TIMEOUT/MAX_TOKENS/FEWSHOT`, `ULEMMA_SEEDS`, `ULEMMA_
 
 ## 3. Neural path — lab GPU wiring (commit a2ad799)
 
-Endpoint = corpus-host OpenAI-compatible router `http://127.0.0.1:11434/v1`, model
-`qwen3:4b-instruct-2507-q4_K_M`. Firewalled to the HSE network → neural paths only work *on*
-corpus-host (text never leaves). `scripts/lab-gpu.env` holds ready values.
+Endpoint = the GPU host OpenAI-compatible router `http://127.0.0.1:11434/v1`, model
+`qwen3:4b-instruct-2507-q4_K_M`. Firewalled to the lab network → neural paths only work *on*
+the GPU host (text never leaves). `scripts/lab-gpu.env` holds ready values.
 
 **Root-caused failure & fix:** the old prompt led with the uncapped linguist-prompts artifact
 (~10 KB), which (a) tripped the 120 s timeout and (b) steered the 4B model to emit an ontology
@@ -69,8 +69,8 @@ accuracy; cross-lingual / same-family exemplars *hurt* this 4B model.**
 
 Goal: route **every** language to the best available tier and measure coverage honestly.
 
-- **Denominator:** Glottolog language list from the grammar container on corpus-host
-  (`/home/s939/glottolog/glottolog_languages.csv`): **8,624 languages**, 7,865 with ISO 639-3.
+- **Denominator:** Glottolog language list from the grammar container on the GPU host
+  (`the Glottolog languages CSV (glottolog_languages.csv)`): **8,624 languages**, 7,865 with ISO 639-3.
   (1,234 extinct, ~750 moribund/nearly-extinct — most have little/no digital morphology.)
 - **Capability signals assembled locally:**
   - Tier A (rules): **938** ISO codes in `lingua-rules/rules/`.
@@ -157,7 +157,7 @@ extractable backlog was already landed; the lever with real headroom is **Step 2
 ### 5.4 Step 2 — seeds from local grammar chunks (2026-11-16)
 
 Harvested verified `(form→lemma)` seed pairs from the paradigm chunks already extracted on
-corpus-host (`tools/harvest_seeds_from_chunks.py`): rule-less languages only, open classes only
+the GPU host (`tools/harvest_seeds_from_chunks.py`): rule-less languages only, open classes only
 (nouns/verbs/adjectives — pronouns/articles are suppletive and would teach *wrong*
 lemmatization), standard-modern variety, with noise filters (markup tags, morpheme-boundary
 hyphens, script mismatch, multiword, OCR artefacts). Pairs feed `SeedRepo` →
@@ -232,7 +232,7 @@ target. No language showed a net loss, so none pruned.
 ### 5.7 Step 5 — seeds from kaikki.org / Wiktextract (2026-11-16)
 
 Third external verified source. `tools/harvest_seeds_from_kaikki.py` streams the raw English-
-Wiktextract dump (~2.9 GB gz / ~25 GB, cached on `/mnt/text-corpus`) once at low RAM, mining open-class
+Wiktextract dump (~2.9 GB gz / ~25 GB, cached on `a local cache directory`) once at low RAM, mining open-class
 inflected (form→lemma) pairs from each entry's `forms` list (dropping the `canonical`-tagged lemma
 form, `raw_tags`-only noise, and a SKIP_TAGS set: romanization/alternative/abbreviation/…), reusing the
 UniMorph verified filters and emitting a lemma-disjoint held-out gold. Restricted to **3-letter ISO

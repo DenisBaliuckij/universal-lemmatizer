@@ -39,7 +39,7 @@ class Config:
 
     # --- neural backend (OpenAI-compatible; e.g. the lab GPU LLM). Optional. ---
     llm_url: str | None = field(default_factory=lambda: os.getenv("ULEMMA_LLM_URL"))
-    # default model = the one deployed on the lab GPU (corpus-host); override via env
+    # default model = the one deployed on the lab GPU (the GPU host); override via env
     llm_model: str = field(default_factory=lambda: os.getenv("ULEMMA_LLM_MODEL", "qwen3:4b-instruct-2507-q4_K_M"))
     llm_api_key: str | None = field(default_factory=lambda: os.getenv("ULEMMA_LLM_API_KEY"))
     llm_timeout: float = field(default_factory=lambda: float(os.getenv("ULEMMA_LLM_TIMEOUT", "60")))

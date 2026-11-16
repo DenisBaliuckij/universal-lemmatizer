@@ -49,30 +49,53 @@ and combined:
    and keep a stem only if it actually produces the surface form. The rules decide what is
    valid — no morphology is re-encoded here.
 
-## Install & run
+## Install
 
 ```bash
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -e .          # clingo, pyyaml, requests
-set PYTHONPATH=src
-
-# lemmatize (interpretable detection + existing rules)
-python -m unilemma.cli "The children were playing with the boxes."
-python -m unilemma.cli "Кошки бегали по дому весь день."
-python -m unilemma.cli --json "Die Kinder spielten im Garten."
-
-# force a language, pick variants
-python -m unilemma.cli --hint ru "..."
-python -m unilemma.cli --lid neural --generate neural "..."   # needs ULEMMA_LLM_URL
+.venv/Scripts/python.exe -m pip install -e .          # clingo, pyyaml, requests
 ```
 
-Point the neural variants at the lab GPU LLM (data stays inside the HSE network).
-Run this **on corpus-host**, where the GPU endpoint is localhost; `scripts/lab-gpu.env`
-holds the ready values:
+## Command line
+
+Installs a `unilemma` command (or run `python -m unilemma.cli`):
 
 ```bash
-set -a; . scripts/lab-gpu.env; set +a      # ULEMMA_LLM_URL + model (qwen3:4b-instruct-2507)
-python -m unilemma.cli --lid neural "The children were playing."
+unilemma "The children were playing with the boxes."     # human-readable
+unilemma "Кошки бегали по дому весь день." --format tsv   # form<TAB>lemma per line
+unilemma --file article.txt --format lemmas --out out.txt # file in / file out
+cat corpus.txt | unilemma --format conll --hint rus       # stdin, CoNLL-U-like
+unilemma "Die Kinder spielten." --format json             # full contract
+
+# pick variants
+unilemma --hint ru "..."
+unilemma --lid neural --generate neural "..."             # needs ULEMMA_LLM_URL
+```
+
+Formats: `text` (default) · `tsv` · `lemmas` · `conll` · `json`.
+
+## Use as a library
+
+```python
+import unilemma
+
+unilemma.lemmatize("The children play.").lemmas()     # ['the', 'child', 'play', ...]
+unilemma.lemmatize_pairs("The children play.")        # [('The','the'), ('children','child'), ...]
+unilemma.lemmatize("Los gatos duermen.", hint="spa")  # full LemmatizeResult contract
+```
+
+## Pointing the neural path at a GPU model
+
+The neural variants are optional and target any OpenAI-compatible endpoint. Point them at a
+local/on-prem GPU model so text stays on your own network. **A larger model markedly lifts
+accuracy** — the few-shot seeding effect is measured at ~2–2.7× over zero-shot (see `docs/DESIGN.md`):
+
+```bash
+set -a; . scripts/lab-gpu.env; set +a      # example: ULEMMA_LLM_URL + ULEMMA_LLM_MODEL
+# or just:
+export ULEMMA_LLM_URL=http://127.0.0.1:11434/v1
+export ULEMMA_LLM_MODEL=<a-stronger-instruct-model>
+unilemma --lid neural "The children were playing."
 ```
 
 Live smoke tests for the neural paths run only when `ULEMMA_LLM_URL` is set:
@@ -104,10 +127,19 @@ PYTHONPATH=src python -m pytest tests/test_neural_live.py -v
   sound-correspondence / affix induction (design §7) is future work.
 - Space-less scripts (Thai, CJK) are not yet segmented.
 
+## Coverage
+
+Of Glottolog's 8,624 languages, the current routing is roughly **Tier A 1,254** (real
+lingua-rules rules), **Tier B 241** (verified few-shot seeds harvested from UniMorph,
+Universal Dependencies and kaikki/Wiktextract — all open-licensed gold), Tier C (zero-shot),
+Tier D (none). A+B is ~17% of languages and climbing; the seed harvesters live in `tools/` and
+the measured lift is in `docs/DESIGN.md`.
+
 ## Tests
 
 ```bash
-PYTHONPATH=src .venv/Scripts/python.exe -m pytest tests/ -q
+PYTHONPATH=src .venv/Scripts/python.exe -m pytest -q
 ```
 
-23 tests, run against the real lingua-rules engine (they skip if the checkout is absent).
+43 tests, run against the real lingua-rules engine (they skip if the checkout is absent).
+CI runs the same suite on each push (`.gitlab-ci.yml`).

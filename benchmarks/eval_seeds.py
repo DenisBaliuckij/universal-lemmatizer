@@ -5,7 +5,7 @@ through the neural generator twice — zero-shot and with the language's seed le
 report accuracy. Results are appended per language as they complete, so a reboot or kill
 leaves partial results intact. Gentle on a loaded host: a short sleep between GPU calls.
 
-Run on corpus-host (GPU reachable), in a container:
+Run on the GPU host (GPU reachable), in a container:
     ULEMMA_LLM_URL=http://127.0.0.1:11434/v1 ULEMMA_LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M \
     PYTHONPATH=src python benchmarks/eval_seeds.py
 """

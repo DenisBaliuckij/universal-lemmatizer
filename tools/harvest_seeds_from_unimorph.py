@@ -12,7 +12,7 @@ a LEMMA-DISJOINT held-out gold set (gold lemmas never appear among the seed lemm
 self-test measures generalization to unseen words, not memorization). Verified, no web scrape,
 no fabrication. Pairs feed NeuralGenerator._exemplars via SeedRepo.
 
-Runs on corpus-host (reaches github.com / raw.githubusercontent.com; firewalled to HSE net).
+Runs on the GPU host (reaches github.com / raw.githubusercontent.com; firewalled to the lab network).
 
 Usage:
     python harvest_seeds_from_unimorph.py RULES_DIRS_FILE OUT_SEEDS OUT_GOLD \
