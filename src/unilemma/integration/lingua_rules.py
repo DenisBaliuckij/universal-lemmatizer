@@ -147,28 +147,80 @@ class RuleRepo:
             return None
 
     @functools.cache
+    def _observed_keysets(self, code: str, category: str) -> tuple[tuple[str, ...], ...]:
+        """Feature-key sets the language's OWN data uses for this category (exceptions.tsv and
+        paradigms.tsv 'features' columns, 'k=v;k=v'). The engine only produces a form for the
+        exact feature set a rule expects (e.g. Russian adjectives need case+gender+number), so
+        these observed sets are the reliable map of the paradigm."""
+        li = self.languages().get(code)
+        if not li:
+            return ()
+        seen: dict[tuple[str, ...], None] = {}
+        for kind in ("exceptions", "paradigms"):
+            for r in self._read_tsv(li.dir / "data" / f"{category}.{kind}.tsv"):
+                keys = tuple(sorted(kv.split("=", 1)[0].strip()
+                                    for kv in (r.get("features") or "").replace("|", ";").split(";")
+                                    if "=" in kv))
+                if keys:
+                    seen.setdefault(keys, None)
+        return tuple(seen)
+
+    def _probe_lemmas(self, code: str, category: str, n: int = 3) -> list[str]:
+        """A few lexicon lemmas of DIFFERENT inflection classes (classes inflect differently)."""
+        li = self.languages().get(code)
+        rows = self._read_tsv(li.dir / "data" / f"{category}.lexicon.tsv") if li else []
+        by_class: dict[str, str] = {}
+        for r in rows:
+            lm = r.get("lemma") or ""
+            cls = next((v for k, v in r.items() if k != "lemma" and v), "")
+            if lm and cls not in by_class:
+                by_class[cls] = lm
+        probes = list(by_class.values())[:n]
+        if not probes:
+            probes = sorted(lm for lm in self.lemmas(code))[:n] or ["test"]
+        return probes
+
+    @functools.cache
     def paradigm_slots(self, code: str, category: str) -> tuple[str, ...]:
-        """Feature-strings ('dim=val|dim2=val2') that actually produce a form for this
-        category, discovered by probing the engine — so we never hard-code which feature
-        dimensions a category uses. Capped at 2 active dimensions to bound the paradigm."""
+        """Feature-strings ('dim=val|dim2=val2') that actually produce a form for this category.
+
+        1. Key sets observed in the language's own exceptions/paradigms data, expanded over the
+           values declared in features.yaml and kept only if the engine generates a form for at
+           least one probe lemma (one per inflection class).
+        2. Fallback when the data lists no feature sets: probe dimensions one at a time
+           (the original method), capped at 2 active dimensions to bound the paradigm."""
         li = self.languages().get(code)
         if not li or category not in li.categories:
             return ()
-        probe = next((lm for lm in sorted(self.lemmas(code)) if lm.isalpha()), "test")
-        dims = self._dimensions(code)
-        # which dimensions are active for this category?
-        active: list[tuple[str, tuple[str, ...]]] = []
-        for name, vals in dims:
-            if any(self.generate(code, category, probe, f"{name}={v}") for v in vals):
-                active.append((name, vals))
-        active = active[:2]  # bound the cross product
-        if not active:
-            return ()
-        names = [n for n, _ in active]
-        valuesets = [v for _, v in active]
-        slots = []
-        for combo in itertools.product(*valuesets):
-            fs = "|".join(f"{n}={v}" for n, v in zip(names, combo))
-            if self.generate(code, category, probe, fs):
-                slots.append(fs)
+        dims = dict(self._dimensions(code))
+        probes = self._probe_lemmas(code, category)
+        slots: dict[str, None] = {}
+        for keys in self._observed_keysets(code, category):
+            if len(keys) > 5 or any(k not in dims for k in keys):
+                continue
+            combos = list(itertools.product(*(dims[k] for k in keys)))
+            if len(combos) > 400:                       # pathological cross product: skip
+                continue
+            for combo in combos:
+                fs = "|".join(f"{k}={v}" for k, v in zip(keys, combo))
+                if any(self.generate(code, category, pl, fs) for pl in probes):
+                    slots.setdefault(fs, None)
+        if slots:
+            return tuple(slots)
+        # no feature sets in the data: search dimension subsets of size 1..3 (smallest first),
+        # keeping every slot the engine fills, within a fixed budget of engine calls
+        budget = 2500
+        names = list(dims)
+        for k in (1, 2, 3):
+            for subset in itertools.combinations(names, k):
+                combos = list(itertools.product(*(dims[n] for n in subset)))
+                if len(combos) > budget:
+                    continue
+                for combo in combos:
+                    budget -= 1
+                    fs = "|".join(f"{n}={v}" for n, v in zip(subset, combo))
+                    if self.generate(code, category, probes[0], fs):
+                        slots.setdefault(fs, None)
+                if budget <= 0:
+                    return tuple(slots)
         return tuple(slots)

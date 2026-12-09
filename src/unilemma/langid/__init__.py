@@ -8,6 +8,6 @@ class Detection:
     code: str | None          # lingua-rules language code, or None if unknown
     iso639_3: str | None
     confidence: float
-    method: str               # interpretable | neural | hint
+    method: str               # interpretable | neural | hint | selected
     script: str
     status: str               # known | unknown

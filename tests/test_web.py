@@ -76,3 +76,57 @@ def test_api_flags_generated_grammar_as_provisional(client: TestClient) -> None:
 def test_api_rejects_blank_text(client: TestClient) -> None:
     r = client.post("/api/lemmatize", json={"text": "   "})
     assert r.status_code == 400
+
+
+# --- explicit lemmatizer selector (colleagues pick the exact lingua-rules lemmatizer) ---
+
+def test_api_lists_every_rule_based_lemmatizer(client: TestClient) -> None:
+    from unilemma.config import Config
+    from unilemma.integration.lingua_rules import RuleRepo
+
+    repo = RuleRepo(Config())
+    expected = {c for c in repo.languages() if repo.has_rules(c)}
+    r = client.get("/api/languages")
+    assert r.status_code == 200
+    items = r.json()["lemmatizers"]
+    assert {i["code"] for i in items} == expected
+    en = next(i for i in items if i["code"] == "en")
+    assert en["name"] == "English" and en["iso639_3"] == "eng"
+    assert set(en["categories"]) >= {"nouns", "verbs"}
+    names = [i["name"].casefold() for i in items]
+    assert names == sorted(names), "list must be alphabetical for the dropdown"
+
+
+def test_api_applies_the_selected_lemmatizer(client: TestClient) -> None:
+    # The selection overrides detection: the chosen lemmatizer is applied as Tier A.
+    r = client.post("/api/lemmatize", json={"text": "The cats were running", "lemmatizer": "en"})
+    assert r.status_code == 200
+    seg = r.json()["segments"][0]
+    assert seg["tier"] == "A"
+    assert seg["language"]["method"] == "selected"
+    assert seg["grammar"]["id"] == "en@curated"
+    assert {t["form"]: t["lemma"] for t in seg["tokens"]}.get("cats") == "cat"
+
+
+def test_api_rejects_unknown_lemmatizer(client: TestClient) -> None:
+    # An explicit choice must never silently fall back to something else.
+    r = client.post("/api/lemmatize", json={"text": "abc", "lemmatizer": "no_such_lang"})
+    assert r.status_code == 400
+
+
+def test_index_has_lemmatizer_selector(client: TestClient) -> None:
+    body = client.get("/").text
+    assert 'id="lemmatizer"' in body
+    assert "api/languages" in body
+
+
+def test_api_lists_seeded_languages_without_rules(client: TestClient) -> None:
+    # rule-less languages that ship a same-language seed lexicon are selectable too
+    d = client.get("/api/languages").json()
+    seeded = d["seeded"]
+    assert seeded, "expected seed-lexicon languages"
+    rule_isos = {i["iso639_3"] for i in d["lemmatizers"]}
+    assert all(s["iso639_3"] not in rule_isos for s in seeded)
+    assert all(s["name"] for s in seeded)
+    assert d["counts"]["rule_based"] == len(d["lemmatizers"])
+    assert d["counts"]["seeded"] == len(seeded)

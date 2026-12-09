@@ -46,7 +46,11 @@ class UniversalLemmatizer:
         self._tier_a: dict[str, RuleBasedLemmatizer] = {}
 
     # ---- detection -----------------------------------------------------------
-    def _detect(self, text: str, hint: str | None) -> Detection:
+    def _detect(self, text: str, hint: str | None, lemmatizer: str | None = None) -> Detection:
+        if lemmatizer:                         # explicit choice of a lingua-rules lemmatizer
+            from .normalize import dominant_script
+            li = self.repo.languages()[lemmatizer]
+            return Detection(lemmatizer, li.iso639_3, 1.0, "selected", dominant_script(text), "known")
         if hint:
             code = self.repo.resolve(code=hint) or self.repo.resolve(iso639_3=hint)
             iso = self.repo.languages()[code].iso639_3 if code else hint
@@ -89,11 +93,37 @@ class UniversalLemmatizer:
                  for w in words], None, "none")
 
     # ---- public API ----------------------------------------------------------
-    def lemmatize(self, text: str, hint_language: str | None = None) -> LemmatizeResult:
+    def available_lemmatizers(self) -> list:
+        """Every curated (rule-based) lemmatizer that can be selected explicitly, by name."""
+        langs = self.repo.languages()
+        return sorted((li for c, li in langs.items() if self.repo.has_rules(c)),
+                      key=lambda li: (str(li.name).casefold(), li.code))
+
+    def available_seed_languages(self) -> list[tuple[str, str]]:
+        """(iso639_3, name) of rule-LESS languages that ship a same-language seed lexicon:
+        selectable explicitly, lemmatized by the neural generator with those seeds (Tier C)."""
+        import json
+        from pathlib import Path
+        rule_isos = {li.iso639_3 for li in self.available_lemmatizers()}
+        names_file = Path(self.cfg.seeds_path) / "_names.json"
+        try:
+            names = json.loads(names_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            names = {}
+        out = [(iso, names.get(iso, iso)) for iso in self.neural_gen.seeds.languages()
+               if iso not in rule_isos]
+        return sorted(out, key=lambda t: (t[1].casefold(), t[0]))
+
+    def lemmatize(self, text: str, hint_language: str | None = None,
+                  lemmatizer: str | None = None) -> LemmatizeResult:
+        """`lemmatizer` = a lingua-rules code chosen explicitly: skips detection and applies
+        exactly that curated lemmatizer (ValueError if it does not exist or has no rules)."""
+        if lemmatizer and not self.repo.has_rules(lemmatizer):
+            raise ValueError(f"unknown lemmatizer: {lemmatizer!r}")
         text = normalise(text)
         result = LemmatizeResult()
         for start, end, sent in segment_sentences(text):
-            det = self._detect(sent, hint_language)
+            det = self._detect(sent, hint_language, lemmatizer)
             words = tokenize(sent)
             if det.code and self.repo.has_rules(det.code):
                 tokens = self._tier_a_for(det.code).lemmatize(words)
