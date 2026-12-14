@@ -121,6 +121,22 @@ class RuleRepo:
         return frozenset(out)
 
     @functools.cache
+    def lemma_categories(self, code: str) -> dict[str, tuple[str, ...]]:
+        """lemma -> the categories (nouns, verbs, ...) whose lexicon/exceptions list it,
+        so a bare base-form reading can still be given a part of speech."""
+        li = self.languages().get(code)
+        out: dict[str, list[str]] = {}
+        if not li:
+            return {}
+        for cat in li.categories:
+            for kind in ("lexicon", "exceptions"):
+                for r in self._read_tsv(li.dir / "data" / f"{cat}.{kind}.tsv"):
+                    lm = r.get("lemma")
+                    if lm and cat not in out.setdefault(lm, []):
+                        out[lm].append(cat)
+        return {k: tuple(v) for k, v in out.items()}
+
+    @functools.cache
     def _dimensions(self, code: str) -> tuple[tuple[str, tuple[str, ...]], ...]:
         li = self.languages().get(code)
         if not li:

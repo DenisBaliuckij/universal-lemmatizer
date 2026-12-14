@@ -19,7 +19,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from ..config import Config
@@ -36,6 +36,7 @@ class LemmatizeRequest(BaseModel):
     generate: str = Field("template", description="how to build rules for a rule-less language")
     hint: str | None = Field(None, description="force a language (code or ISO 639-3)")
     lemmatizer: str | None = Field(None, description="explicit lingua-rules lemmatizer code (see /api/languages); overrides detection")
+    format: str = Field("json", description="json (full contract) | conllu (CoNLL-U text: UPOS, UD FEATS, all readings in MISC)")
 
 
 @lru_cache(maxsize=8)
@@ -114,7 +115,12 @@ def create_app() -> FastAPI:
             result = lem.lemmatize(req.text, hint_language=hint, lemmatizer=chosen)
         except Exception as exc:  # noqa: BLE001 - surface failures as 500 JSON, not a stack trace
             raise HTTPException(status_code=500, detail=f"lemmatization failed: {exc}") from exc
+        from ..conllu import render
+        conllu_text = render(result)
+        if req.format == "conllu":
+            return PlainTextResponse(conllu_text, media_type="text/plain; charset=utf-8")
         payload = result.to_dict()
+        payload["conllu"] = conllu_text
         payload["input"] = req.text
         payload["summary"] = _summarise(result)
         return JSONResponse(payload)
@@ -323,7 +329,8 @@ function renderSeg(seg){
       <td>${esc(t.form)}</td>
       <td class="lemma">${esc(t.lemma)}</td>
       <td>${esc(t.pos||"")}</td>
-      <td>${esc(t.features||"")}</td>
+      <td title="${esc(t.features||"")}">${esc(t.feats||t.features||"")}</td>
+      <td class="note">${(t.analyses||[]).length>1 ? t.analyses.map(a=>esc(a.lemma+" "+(a.upos||"")+" "+(a.feats||""))).join("<br>") : ""}</td>
       <td class="origin">${esc(t.origin)}${t.confidence?(" · "+t.confidence):""}</td>
     </tr>`).join("");
   const srcs = g && g.sources && g.sources.length ? `<div class="note">source: ${esc(g.sources.join(", "))}</div>`:"";
@@ -334,7 +341,7 @@ function renderSeg(seg){
        ${badge("detect: "+esc(L.method)+" ("+L.confidence+")")}
        ${gchip}
      </div>
-     <table><thead><tr><th>form</th><th>lemma</th><th>pos</th><th>features</th><th>origin</th></tr></thead>
+     <table><thead><tr><th>form</th><th>lemma</th><th>UPOS</th><th>features (UD)</th><th>all readings</th><th>origin</th></tr></thead>
      <tbody>${rows}</tbody></table>${srcs}
    </div>`;
 }
@@ -360,6 +367,7 @@ async function run(){
     if(!res.ok){ $("#out").innerHTML=`<div class="err">Error: ${esc(data.detail||res.status)}</div>`; return; }
     const segs=(data.segments||[]).map(renderSeg).join("");
     $("#out").innerHTML=`<div class="panel">${renderSummary(data.summary)}${segs}
+      <details><summary>CoNLL-U (for a dependency parser) · <a href="${URL.createObjectURL(new Blob([data.conllu||""],{type:"text/plain"}))}" download="lemmas.conllu">download</a></summary><pre>${esc(data.conllu||"")}</pre></details>
       <details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(data,null,2))}</pre></details></div>`;
   }catch(e){
     $("#out").innerHTML=`<div class="err">Request failed: ${esc(e.message||e)}</div>`;

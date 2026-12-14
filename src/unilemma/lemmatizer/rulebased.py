@@ -31,7 +31,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..contract import TokenLemma
+from .. import ud
+from ..contract import Analysis, TokenLemma
 from ..integration.lingua_rules import RuleRepo
 
 _MAX_CTX = 6               # longest word ending used as context for an edit script
@@ -41,6 +42,7 @@ _RATIOS = (0.5, 0.6, 0.7, 0.8, 0.9)   # candidate majority thresholds for the sc
 _BASE_SHARE = 0.5          # self-check mix: share of test words that already are lemmas
 _MARGIN = 0.02             # guesser must beat leaving the word unchanged by this much
 _FOLDS = 5
+_CLOSED = frozenset({"pronouns", "articles"})   # never guessed for an unknown word's UPOS
 
 
 @dataclass(frozen=True)
@@ -160,6 +162,58 @@ class RuleBasedLemmatizer:
             return _Analysis(lemma, cat, "", "guessed", conf)
         return None
 
+    @functools.cached_property
+    def _feat_table(self) -> dict[tuple[str, int, str, str], Counter]:
+        """(ending, strip, add, category) -> Counter of feature strings, from every form of
+        the reverse index that has features. Lets a word lemmatized by an edit script also
+        get the readings that script produced in the language's own paradigms (Russian
+        -ами -> instrumental plural). Built lazily: only languages with guessed words pay."""
+        table: dict[tuple[str, int, str, str], Counter] = defaultdict(Counter)
+        for form, analyses in self._index.items():
+            if " " in form:
+                continue
+            for a in analyses:
+                if not a.features:
+                    continue
+                lemma = a.lemma.lower()
+                strip, add = self._script_of(form, lemma)
+                if strip is None:
+                    continue
+                raw = ud.normalize_raw(a.features)
+                for k in range(1, min(_MAX_CTX, len(form) - 1) + 1):
+                    table[(form[-k:], strip, add, a.category)][raw] += 1
+        return table
+
+    @staticmethod
+    def _script_of(form: str, lemma: str) -> tuple[int | None, str]:
+        p = 0
+        while p < min(len(form), len(lemma)) and form[p] == lemma[p]:
+            p += 1
+        if p < 2 and form != lemma:
+            return None, ""
+        return len(form) - p, lemma[p:]
+
+    def _guess_readings(self, w: str, guess: _Analysis) -> list[_Analysis]:
+        """Feature readings for a script-guessed word: the feature strings seen with the same
+        edit script at the longest shared ending (each kept if >=10% of that ending's cases)."""
+        if guess.features or guess.origin != "guessed":
+            return [guess]
+        strip, add = self._script_of(w, guess.lemma)
+        if strip is None:
+            return [guess]
+        for k in range(min(_MAX_CTX, len(w) - 1), 0, -1):
+            c = self._feat_table.get((w[-k:], strip, add, guess.category))
+            if not c:
+                continue
+            total = sum(c.values())
+            if total < 2:
+                continue
+            out = [_Analysis(guess.lemma, guess.category, f, "guessed",
+                             round(guess.confidence * n / total, 2))
+                   for f, n in c.most_common(6) if n / total >= 0.1]
+            return out or [guess]
+        return [guess]
+
     def _script_guess(self, w: str) -> _Analysis | None:
         ratio = self.guesser.get("min_ratio")
         if ratio is None:
@@ -263,20 +317,59 @@ class RuleBasedLemmatizer:
                 return hits[0]
         return self._script_guess(w)
 
+    # ---- morphology (UPOS / UD FEATS / all readings) --------------------------
+    def _readings(self, analyses: list[_Analysis]) -> list[_Analysis]:
+        """Distinct readings. A bare base-form reading (no category) gets the categories
+        whose lexicon lists its lemma, and is dropped where a reading with real features
+        already covers the same lemma+category (it adds nothing but an empty slot)."""
+        cats_of = self.repo.lemma_categories(self.code)
+        out: dict[tuple[str, str, str], _Analysis] = {}
+        for a in analyses:
+            cats = (a.category,) if a.category else (cats_of.get(a.lemma) or ("",))
+            for c in cats:
+                key = (a.lemma, c, ud.normalize_raw(a.features))
+                if key not in out or a.confidence > out[key].confidence:
+                    out[key] = _Analysis(a.lemma, c, key[2], a.origin, a.confidence)
+        featured = {(lm, c) for (lm, c, f) in out if f}
+        return [a for (lm, c, f), a in out.items() if f or (lm, c) not in featured]
+
+    def _token(self, word: str, best: _Analysis, analyses: list[_Analysis]) -> TokenLemma:
+        readings = self._readings(analyses)
+        # readings of the chosen lemma; narrowed to the chosen category when it is known
+        mine = [a for a in readings if a.lemma == best.lemma]
+        cat = best.category or (mine[0].category if len({a.category for a in mine}) == 1 else "")
+        if cat:
+            mine = [a for a in mine if a.category == cat] or mine
+        raw_common = dict(ud.common([dict(ud.parse_raw(a.features)) for a in mine]))
+        ud_common = ud.common([ud.to_ud(a.features, a.category)[0] for a in mine])
+        readings.sort(key=lambda a: (a.lemma != best.lemma, a.category != cat, -a.confidence,
+                                     a.lemma, a.features))
+        out = []
+        for a in readings:
+            f, _ = ud.to_ud(a.features, a.category)
+            out.append(Analysis(lemma=a.lemma, upos=ud.upos(a.category), feats=ud.feats_str(f),
+                                features=a.features or None, confidence=a.confidence,
+                                origin=a.origin))
+        return TokenLemma(form=word, lemma=best.lemma, pos=ud.upos(cat),
+                          features="|".join(f"{k}={v}" for k, v in sorted(raw_common.items())) or None,
+                          feats=ud.feats_str(ud_common), confidence=best.confidence,
+                          rule=cat or best.category or None, origin=best.origin, analyses=out)
+
     # ---- public API ----------------------------------------------------------
     def analyze(self, word: str) -> TokenLemma:
         w = word.lower()
         if w in self._index:
             # prefer inflected-form-of-shorter-lemma over the base reading
             best = min(self._index[w], key=lambda a: (a.lemma == w, -a.confidence, len(a.lemma)))
-            return TokenLemma(form=word, lemma=best.lemma, features=best.features or None,
-                              confidence=best.confidence, rule=best.category or None,
-                              origin=best.origin)
+            return self._token(word, best, self._index[w])
         guess = self._guess(w)
-        if guess:
-            return TokenLemma(form=word, lemma=guess.lemma, features=guess.features or None,
-                              confidence=guess.confidence, rule=guess.category or None,
+        if guess and guess.category in _CLOSED:
+            # pronouns/articles are closed classes the rules list in full, so an unknown word
+            # is not one: keep the guessed lemma, claim no part of speech or features
+            return TokenLemma(form=word, lemma=guess.lemma, confidence=guess.confidence,
                               origin=guess.origin)
+        if guess:
+            return self._token(word, guess, self._guess_readings(w, guess))
         return TokenLemma(form=word, lemma=w, confidence=0.3, origin="fallback")
 
     def lemmatize(self, words: list[str]) -> list[TokenLemma]:

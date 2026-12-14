@@ -137,5 +137,6 @@ class UniversalLemmatizer:
             lang = LanguageTag(glottocode=None, iso639_3=det.iso639_3, status=status,
                                confidence=det.confidence, method=det.method, script=det.script)
             result.segments.append(SegmentResult(span=[start, end], language=lang,
-                                                  tier=tier, grammar=grammar, tokens=tokens))
+                                                  tier=tier, grammar=grammar, tokens=tokens,
+                                                  text=sent))
         return result
