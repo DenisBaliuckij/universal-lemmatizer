@@ -22,6 +22,31 @@ from pathlib import Path
 
 import yaml
 
+# ISO 639-3 macrolanguage -> member individual languages (most-used member first).
+# Subset of the SIL macrolanguage table covering the codes detectors actually emit.
+_MACRO: dict[str, tuple[str, ...]] = {
+    "swa": ("swh", "swc"), "ara": ("arb", "arz", "apc", "ary", "acm", "ajp", "aeb"),
+    "fas": ("pes", "prs"), "zho": ("cmn", "yue", "wuu", "nan", "hak"),
+    "msa": ("zsm", "ind", "min"), "est": ("ekk", "vro"), "lav": ("lvs", "ltg"),
+    "uzb": ("uzn", "uzs"), "aze": ("azj", "azb"), "kur": ("kmr", "ckb", "sdh"),
+    "nep": ("npi",), "ori": ("ory",), "pus": ("pbu", "pst", "pbt"), "sqi": ("als", "aln", "aae"),
+    "mon": ("khk", "mvf"), "grn": ("gug", "gui", "gun"), "que": ("quz", "quy", "qub", "qxu"),
+    "aym": ("ayr",), "kon": ("kng", "kwy", "ldi"), "hbs": ("hrv", "srp", "bos", "cnr"),
+    "nor": ("nob", "nno"), "yid": ("ydd", "yih"), "zza": ("diq", "kiu"), "lah": ("pnb", "skr"),
+    "raj": ("mwr", "bgq", "dhd"), "kok": ("gom", "knn"), "mlg": ("plt", "bhr", "tdx"),
+    "orm": ("gaz", "hae", "orc"), "ful": ("fuv", "fuc", "ffm"), "hmn": ("hnj", "mww"),
+    "iku": ("ike", "ikt"), "kpe": ("xpe", "gkp"), "luy": ("bxk", "lko"),
+    "tmh": ("taq", "thv", "ttq"), "zap": ("zai", "zab"), "bal": ("bgp", "bcc", "bgn"),
+    "chm": ("mhr", "mrj"), "kau": ("knc", "kby"), "gon": ("gno", "esg"),
+    "ipk": ("esi", "esk"), "kln": ("niq", "pko"), "srd": ("src", "sro", "sdc", "sdn"),
+    "syr": ("aii", "cld"), "bik": ("bcl",), "den": ("scs", "xsl"), "doi": ("dgo",),
+    "gba": ("gbp",), "jrb": ("ajt",), "man": ("emk", "mnk"),
+}
+_INDIVIDUAL_TO_MACRO: dict[str, tuple[str, ...]] = {}
+for _m, _members in _MACRO.items():
+    for _i in _members:
+        _INDIVIDUAL_TO_MACRO.setdefault(_i, (_m,))
+
 
 @dataclass(frozen=True)
 class LangInfo:
@@ -77,6 +102,13 @@ class RuleRepo:
         if code and code in langs:
             return code
         if iso639_3:
+            # exact code first, then the ISO 639-3 macrolanguage <-> individual mapping:
+            # detectors (LLMs, GlotLID) often answer the macrolanguage (swa, ara, fas, zho)
+            # while lang.yaml names the individual language (swh, arb, pes, cmn), or vice versa
+            for want in (iso639_3, *_MACRO.get(iso639_3, ()), *_INDIVIDUAL_TO_MACRO.get(iso639_3, ())):
+                for c, li in langs.items():
+                    if li.iso639_3 == want and self.has_rules(c):
+                        return c
             for c, li in langs.items():
                 if li.iso639_3 == iso639_3:
                     return c

@@ -44,6 +44,7 @@ class UniversalLemmatizer:
         self.lid = lid                       # auto | interpretable | neural
         self.generation = generation         # template | neural
         self._tier_a: dict[str, RuleBasedLemmatizer] = {}
+        self._lex_script: dict[str, str | None] = {}
 
     # ---- detection -----------------------------------------------------------
     def _detect(self, text: str, hint: str | None, lemmatizer: str | None = None) -> Detection:
@@ -59,9 +60,20 @@ class UniversalLemmatizer:
                              "known" if code else "unknown")
         if self.lid in ("neural", "auto") and self.neural.available:
             d = self.neural.detect(text)
-            if d and (d.code or self.lid == "neural"):
+            # keep a real neural answer even when no curated grammar exists for it: the
+            # language then goes to generation as ITSELF. Replacing it with the closest
+            # rule-bearing language (old behaviour) applied foreign rules -> nothing changed.
+            if d and (d.iso639_3 or self.lid == "neural"):
                 return d
         return self.interp.detect(text)
+
+    def _lexicon_script(self, code: str) -> str | None:
+        """Dominant script of a grammar's lexicon (None when it has no lexicon)."""
+        if code not in self._lex_script:
+            from .normalize import dominant_script
+            lem = self.repo.lemmas(code)
+            self._lex_script[code] = dominant_script(" ".join(sorted(lem)[:2000])) if lem else None
+        return self._lex_script[code]
 
     def _tier_a_for(self, code: str) -> RuleBasedLemmatizer:
         if code not in self._tier_a:
@@ -120,16 +132,30 @@ class UniversalLemmatizer:
         exactly that curated lemmatizer (ValueError if it does not exist or has no rules)."""
         if lemmatizer and not self.repo.has_rules(lemmatizer):
             raise ValueError(f"unknown lemmatizer: {lemmatizer!r}")
+        from .normalize import dominant_script
         text = normalise(text)
         result = LemmatizeResult()
+        # Detect ONCE for the whole text: one sentence is too little evidence and a
+        # topic-laden one flips the language (a Spanish sentence about Bulgaria -> "bul").
+        # Only a sentence written in a different script is detected on its own.
+        doc_det = self._detect(text, hint_language, lemmatizer)
         for start, end, sent in segment_sentences(text):
-            det = self._detect(sent, hint_language, lemmatizer)
+            same_script = dominant_script(sent) in (doc_det.script, "Unknown")
+            det = doc_det if (lemmatizer or hint_language or same_script) else \
+                self._detect(sent, hint_language, lemmatizer)
             words = tokenize(sent)
+            notes: list[str] = []
             if det.code and self.repo.has_rules(det.code):
                 tokens = self._tier_a_for(det.code).lemmatize(words)
                 grammar = GrammarRef(id=f"{det.code}@curated", status="curated",
                                      sources=[f"lingua-rules:{det.code}"])
                 tier, status = "A", "known"
+                lex = self._lexicon_script(det.code)
+                txt = dominant_script(sent)
+                if lex and txt not in (lex, "Unknown"):
+                    # e.g. Tamil/Telugu/Hindi lexicons are romanised: native-script text
+                    # can never match them. Say so instead of silently echoing the words.
+                    notes.append(f"rules_script_mismatch: lexicon {lex}, text {txt}")
             else:
                 donor = self._donor_for(sent)
                 tokens, grammar, tier = self._generate(words, det, donor)
@@ -138,5 +164,5 @@ class UniversalLemmatizer:
                                confidence=det.confidence, method=det.method, script=det.script)
             result.segments.append(SegmentResult(span=[start, end], language=lang,
                                                   tier=tier, grammar=grammar, tokens=tokens,
-                                                  text=sent))
+                                                  text=sent, notes=notes or None))
         return result

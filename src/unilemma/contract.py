@@ -58,6 +58,7 @@ class SegmentResult:
     tokens: list[TokenLemma] = field(default_factory=list)
     donors: list[dict] | None = None   # for unknown languages: ranked relatives
     text: str | None = None            # the sentence itself (for CoNLL-U "# text =")
+    notes: list[str] | None = None     # diagnostics, e.g. "rules_script_mismatch: ..."
 
 
 @dataclass
