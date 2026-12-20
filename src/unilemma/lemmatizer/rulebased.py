@@ -71,7 +71,26 @@ class RuleBasedLemmatizer:
         self.guesser = self._load_or_run_self_check()   # {"min_ratio": float|None, ...}
         li = repo.languages().get(code)
         self._cats = li.categories if li else ()
-        self._gt_ok = sum(len(repo.paradigm_slots(code, c)) for c in self._cats) <= _GT_MAX_SLOTS
+        self._gt_ok = self._load_or_count_slots() <= _GT_MAX_SLOTS
+
+    def _load_or_count_slots(self) -> int:
+        """Number of paradigm slots (decides whether generate-and-test is affordable). Finding
+        the slots probes the engine thousands of times, so the count is cached on disk next
+        to the index (same signature: it changes when the grammar files change)."""
+        cf = self._cache_file()
+        sf = cf.with_name(cf.name.replace(".json", ".slots.json")) if cf else None
+        if sf and sf.is_file():
+            try:
+                return int(json.loads(sf.read_text(encoding="utf-8"))["slots"])
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        n = sum(len(self.repo.paradigm_slots(self.code, c)) for c in self._cats)
+        if sf:
+            try:
+                sf.write_text(json.dumps({"slots": n}), encoding="utf-8")
+            except OSError:
+                pass
+        return n
 
     # ---- reverse index (exact), optionally cached on disk ---------------------
     def _cache_file(self) -> Path | None:

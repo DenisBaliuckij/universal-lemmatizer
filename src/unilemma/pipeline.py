@@ -44,6 +44,7 @@ class UniversalLemmatizer:
         self.lid = lid                       # auto | interpretable | neural
         self.generation = generation         # template | neural
         self._tier_a: dict[str, RuleBasedLemmatizer] = {}
+        self._tier_gen: dict[tuple[str, str], RuleBasedLemmatizer] = {}
         self._lex_script: dict[str, str | None] = {}
 
     # ---- detection -----------------------------------------------------------
@@ -75,6 +76,20 @@ class UniversalLemmatizer:
             self._lex_script[code] = dominant_script(" ".join(sorted(lem)[:2000])) if lem else None
         return self._lex_script[code]
 
+    def lemmatizer_for_generated(self, folder: str, donor: str) -> RuleBasedLemmatizer:
+        """The lemmatizer of an adapted grammar. While the folder is an unchanged copy of the
+        donor grammar this IS the donor's cached lemmatizer (building one from scratch probed
+        the engine ~8,000 times per request). Once a linguist edits the folder, a lemmatizer
+        over the edited grammar is built, cached per folder state."""
+        if self.template.is_unchanged_copy(folder, donor):
+            return self._tier_a_for(donor)
+        from .lemmatizer.rulebased import _signature
+        gdir = self.template.out_root / folder
+        key = (folder, _signature(gdir))
+        if key not in self._tier_gen:
+            self._tier_gen[key] = RuleBasedLemmatizer(self.template.repo_for_generated(), folder)
+        return self._tier_gen[key]
+
     def _tier_a_for(self, code: str) -> RuleBasedLemmatizer:
         if code not in self._tier_a:
             self._tier_a[code] = RuleBasedLemmatizer(self.repo, code)
@@ -101,8 +116,7 @@ class UniversalLemmatizer:
             folder = generated_name(target, donor)     # one folder per donor: never overwritten
             ref = self.template.adapt(target_code=target, target_iso=iso, donor_code=donor,
                                       target_name=name or iso, dir_name=folder)
-            lem = RuleBasedLemmatizer(self.template.repo_for_generated(), folder)
-            return lem.lemmatize(words), ref, "C"
+            return self.lemmatizer_for_generated(folder, donor).lemmatize(words), ref, "C"
         return ([TokenLemma(form=w, lemma=w.lower(), confidence=0.2, origin="fallback")
                  for w in words], None, "none")
 

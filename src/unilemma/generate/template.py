@@ -68,6 +68,24 @@ class TemplateAdapter:
 
         return ref
 
+    def is_unchanged_copy(self, folder: str, donor_code: str) -> bool:
+        """True while <generated>/<folder> is still byte-identical to the donor grammar
+        (lang.yaml aside): its lemmatizer is then exactly the donor's and can be reused.
+        False once anyone edits it (or affixes were overridden)."""
+        donor = self.repo.languages().get(donor_code)
+        dest = self.out_root / folder
+        if not donor or not dest.is_dir():
+            return False
+
+        def files(root: Path) -> dict[str, Path]:
+            return {str(p.relative_to(root)): p for p in root.rglob("*")
+                    if p.is_file() and p.name != "lang.yaml"}
+        a, b = files(donor.dir), files(dest)
+        if a.keys() != b.keys():
+            return False
+        return all(a[k].stat().st_size == b[k].stat().st_size and a[k].read_bytes() == b[k].read_bytes()
+                   for k in a)
+
     def repo_for_generated(self) -> RuleRepo:
         """A RuleRepo bound to the generated-grammar tree (same engine, different rules_dir)."""
         return RuleRepo(self.cfg, rules_dir=self.out_root)
