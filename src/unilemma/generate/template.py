@@ -40,6 +40,7 @@ class TemplateAdapter:
             "name": target_name or target_code,
             "iso639_3": target_iso,
             "categories": list(donor.categories),
+            "donor": donor_code,                 # provenance: which grammar this was cloned from
         }, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
         # optional affix substitution in the regular-rule data (literal, transparent)

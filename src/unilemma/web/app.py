@@ -16,7 +16,9 @@ web and never hides how a lemma was produced.
 """
 from __future__ import annotations
 
+import re
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
@@ -78,6 +80,94 @@ def _summarise(result: LemmatizeResult) -> dict:
     }
 
 
+_SAFE = re.compile(r"^[a-z0-9_]{1,64}$")
+
+
+def _generated_name(target: str, donor: str) -> str:
+    clean = lambda x: re.sub(r"[^a-z0-9_]", "_", (x or "gen").lower())[:30]  # noqa: E731
+    return f"{clean(target)}_from_{clean(donor)}"
+
+
+def _code_for(lem: UniversalLemmatizer, seg) -> dict:
+    """Which code lemmatized this segment, as a path the UI can show:
+    published  lemmatizers/<ISO 639-3>.py         (a curated grammar, or a seed language)
+    generated  generated/<target>_from_<donor>.py (no lemmatizer of its own: a related
+               language's grammar adapted on the fly, written out on first request)
+    donor      lemmatizers/<donor>.py             (neural generation: the LLM answer has no
+               code; this is the related grammar it was given)"""
+    from ..modules import module_name_for
+    g = seg.grammar
+    if seg.tier == "A" and g is not None:
+        return {"lemmatizer_module": f"lemmatizers/{module_name_for(lem.repo, g.id.split('@')[0])}.py",
+                "lemmatizer_code_kind": "published", "lemmatizer_code_note": None}
+    if g is not None and "@template:" in g.id:
+        target, donor = g.id.split("@template:")
+        return {"lemmatizer_module": f"generated/{_generated_name(target, donor)}.py",
+                "lemmatizer_code_kind": "generated",
+                "lemmatizer_code_note": f"no lemmatizer of its own: the grammar of "
+                                        f"{module_name_for(lem.repo, donor)} adapted on the fly"}
+    iso = seg.language.iso639_3
+    if iso and iso in set(lem.neural_gen.seeds.languages()) and \
+            (lem.cfg.modules_path / f"{iso}.py").is_file():
+        return {"lemmatizer_module": f"lemmatizers/{iso}.py", "lemmatizer_code_kind": "published",
+                "lemmatizer_code_note": "the service used the on-prem LLM with these seeds; this "
+                                        "module is the transparent version built from the same seeds"}
+    donor = next((s.split(":", 1)[1] for s in (g.sources if g else []) if s.startswith("donor:")), None)
+    if donor and donor != "None" and donor in lem.repo.languages():
+        return {"lemmatizer_module": f"lemmatizers/{module_name_for(lem.repo, donor)}.py",
+                "lemmatizer_code_kind": "donor",
+                "lemmatizer_code_note": "lemmatized by the on-prem LLM; an LLM answer has no code "
+                                        "of its own, this is the related grammar it was given"}
+    return {"lemmatizer_module": None, "lemmatizer_code_kind": None,
+            "lemmatizer_code_note": "no lemmatizer and no related grammar: words returned unchanged"}
+
+
+def _module_source(lem: UniversalLemmatizer, path: str) -> str:
+    """Source of a published or generated module; generated ones are written on first use."""
+    folder, _, name = path.partition("/")
+    stem = name[:-3] if name.endswith(".py") else ""
+    if not _SAFE.match(stem):
+        raise HTTPException(status_code=400, detail="bad module path")
+    if folder == "lemmatizers":
+        f = lem.cfg.modules_path / f"{stem}.py"
+        if not f.is_file():
+            raise HTTPException(status_code=404, detail=f"no published module {path}")
+        return f.read_text(encoding="utf-8")
+    if folder != "generated" or "_from_" not in stem:
+        raise HTTPException(status_code=400, detail="bad module path")
+    out = Path(lem.cfg.generated_path) / "_modules"
+    f = out / f"{stem}.py"
+    if f.is_file():
+        return f.read_text(encoding="utf-8")
+    target, donor = stem.split("_from_", 1)
+    if donor not in lem.repo.languages():
+        raise HTTPException(status_code=404, detail=f"unknown donor {donor}")
+    from ..codegen import module_from_lemmatizer
+    from ..lemmatizer.rulebased import RuleBasedLemmatizer
+    # only grammars a lemmatize request actually adapted (never build one for an arbitrary
+    # name: this endpoint is public), and only if it was cloned from THIS donor
+    grepo = lem.template.repo_for_generated()
+    gli = grepo.languages().get(target)
+    if gli is None:
+        raise HTTPException(status_code=404, detail="this generated grammar is not on the server "
+                                                    "(any more): lemmatize the text again")
+    import yaml
+    meta = yaml.safe_load((gli.dir / "lang.yaml").read_text(encoding="utf-8")) or {}
+    if meta.get("donor") != donor:
+        raise HTTPException(status_code=409, detail=f"'{target}' is now adapted from "
+                                                    f"{meta.get('donor')}, not {donor}: lemmatize again")
+    glem = RuleBasedLemmatizer(grepo, target)
+    dli = lem.repo.languages()[donor]
+    language = {"module": stem, "code": target, "name": target, "iso639_3": None,
+                "kind": "generated", "donor": donor, "source": f"template adaptation of {donor}"}
+    path_out, _ = module_from_lemmatizer(
+        glem, grepo, target, out, stem,
+        f"PROVISIONAL lemmatizer for '{target}' - no lemmatizer of its own; adapted from {dli.name} ({donor})",
+        f"the lingua-rules grammar of {dli.name} ({donor}), cloned for '{target}' by template adaptation "
+        f"(generated on the fly; NOT a curated grammar of '{target}')", language)
+    return path_out.read_text(encoding="utf-8")
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="Universal Lemmatizer", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -100,6 +190,13 @@ def create_app() -> FastAPI:
         return {"count": len(items), "lemmatizers": items, "seeded": seeded,
                 "counts": {"rule_based": len(items), "seeded": len(seeded)}}
 
+    @app.get("/api/module", response_class=PlainTextResponse)
+    def module(path: str, lid: str = "auto", generate: str = "template") -> PlainTextResponse:
+        """Source code of the lemmatizer a result names (lemmatizers/... or generated/...)."""
+        lem = _lemmatizer(lid if lid in _LID_CHOICES else "auto",
+                          generate if generate in _GEN_CHOICES else "template")
+        return PlainTextResponse(_module_source(lem, path), media_type="text/plain; charset=utf-8")
+
     @app.post("/api/lemmatize")
     def lemmatize(req: LemmatizeRequest) -> JSONResponse:
         if not req.text or not req.text.strip():
@@ -120,16 +217,9 @@ def create_app() -> FastAPI:
         if req.format == "conllu":
             return PlainTextResponse(conllu_text, media_type="text/plain; charset=utf-8")
         payload = result.to_dict()
-        # link every segment to its readable module in lemmatizers/ (unilemma/modules.py)
-        from ..modules import module_name_for
-        seed_isos = set(lem.neural_gen.seeds.languages())
+        # every segment names the code that lemmatized it (see _code_for)
         for seg, sd in zip(result.segments, payload["segments"]):
-            mod = None
-            if seg.tier == "A" and seg.grammar is not None:
-                mod = module_name_for(lem.repo, seg.grammar.id.split("@")[0])
-            elif seg.language.iso639_3 in seed_isos:
-                mod = seg.language.iso639_3
-            sd["lemmatizer_module"] = f"lemmatizers/{mod}.py" if mod else None
+            sd.update(_code_for(lem, seg))
         payload["conllu"] = conllu_text
         payload["input"] = req.text
         payload["summary"] = _summarise(result)
@@ -191,6 +281,7 @@ INDEX_HTML = r"""<!doctype html>
   .origin{font-size:11.5px;color:var(--muted)}
   .note{font-size:12.5px;color:var(--c);margin-top:8px}
   details{margin-top:14px}summary{cursor:pointer;color:var(--muted);font-size:13px}
+  pre.code{max-height:480px;font-size:12px;white-space:pre}
   pre{overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px}
   .err{color:var(--warn);margin-top:12px}
   .pick{display:flex;flex-direction:column;gap:6px;margin-top:12px}
@@ -346,7 +437,9 @@ function renderSeg(seg){
   const srcs = g && g.sources && g.sources.length ? `<div class="note">source: ${esc(g.sources.join(", "))}</div>`:"";
   // every supported language has a standalone, readable module in lemmatizers/
   const mod = seg.lemmatizer_module;
-  const codeLink = mod ? `<div class="note">readable code of this lemmatizer: <a target="_blank" rel="noopener" href="https://github.com/DenisBaliuckij/universal-lemmatizer/blob/main/${encodeURI(mod)}">${esc(mod)}</a></div>` : "";
+  const gh = mod && seg.lemmatizer_code_kind!=="generated"
+    ? ` · <a target="_blank" rel="noopener" href="https://github.com/DenisBaliuckij/universal-lemmatizer/blob/main/${encodeURI(mod)}">on GitHub</a>` : "";
+  const codeLink = `<div class="note">code of this lemmatizer: ${mod ? `<code>${esc(mod)}</code> (${esc(seg.lemmatizer_code_kind)}) · <a href="#" class="showcode" data-path="${esc(mod)}">show code</a>${gh}` : "none"}${seg.lemmatizer_code_note ? " — "+esc(seg.lemmatizer_code_note) : ""}<pre class="code" hidden></pre></div>`;
   const notes = (seg.notes||[]).map(n=>`<div class="err">⚠ ${esc(n)} — the rules are written in another script than this text, so its words cannot match them.</div>`).join("");
   return `<div class="seg">
      <div class="badges">
@@ -393,6 +486,21 @@ loadLemmatizers();
 $("#lemfilter").addEventListener("input", fillLemmatizers);
 $("#lemmatizer").addEventListener("change", describeChoice);
 $("#go").addEventListener("click", run);
+// "show code": fetch the lemmatizer module a result names and show it under the result
+$("#out").addEventListener("click", async e=>{
+  const a = e.target.closest(".showcode"); if(!a) return;
+  e.preventDefault();
+  const pre = a.parentElement.querySelector("pre.code");
+  if(!pre.hidden){ pre.hidden=true; a.textContent="show code"; return; }
+  a.textContent="loading…";
+  try{
+    const q = new URLSearchParams({path:a.dataset.path, lid:$("#lid").value, generate:$("#generate").value});
+    const r = await fetch("api/module?"+q);
+    const t = await r.text();
+    pre.textContent = r.ok ? t : ("Error: "+t);
+    pre.hidden=false; a.textContent="hide code";
+  }catch(err){ pre.textContent="Request failed: "+(err.message||err); pre.hidden=false; a.textContent="show code"; }
+});
 $("#text").addEventListener("keydown", e=>{ if((e.ctrlKey||e.metaKey)&&e.key==="Enter") run(); });
 </script>
 </body>

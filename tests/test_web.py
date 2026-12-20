@@ -145,3 +145,54 @@ def test_segments_link_to_their_iso639_3_module():
     r = c.post("/api/lemmatize", json={"text": "мальчики читали книги", "lemmatizer": "ru"})
     assert r.status_code == 200
     assert r.json()["segments"][0]["lemmatizer_module"] == "lemmatizers/rus.py"
+
+
+def test_module_endpoint_serves_published_and_rejects_bad_paths(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from unilemma.web import app as web
+    (tmp_path / "rus.py").write_text("LANGUAGE = {}\n", encoding="utf-8")
+    monkeypatch.setenv("ULEMMA_MODULES", str(tmp_path))
+    web._lemmatizer.cache_clear()
+    c = TestClient(web.create_app())
+    assert c.get("/api/module", params={"path": "lemmatizers/rus.py"}).text == "LANGUAGE = {}\n"
+    assert c.get("/api/module", params={"path": "lemmatizers/../../etc/passwd"}).status_code == 400
+    assert c.get("/api/module", params={"path": "lemmatizers/nope.py"}).status_code == 404
+    assert c.get("/api/module", params={"path": "other/rus.py"}).status_code == 400
+    web._lemmatizer.cache_clear()
+
+
+def test_unknown_language_gets_generated_code(monkeypatch, tmp_path):
+    """A language without a lemmatizer of its own: the template-adapted grammar is written
+    out as a module on request, and the result names its path."""
+    from fastapi.testclient import TestClient
+    from unilemma.config import Config
+    from unilemma.integration.lingua_rules import RuleRepo
+    import pytest
+    if "en" not in RuleRepo(Config()).languages():
+        pytest.skip("lingua-rules checkout not found")
+    from unilemma.web import app as web
+    monkeypatch.setenv("ULEMMA_GENERATED", str(tmp_path))
+    monkeypatch.delenv("ULEMMA_LLM_URL", raising=False)
+    web._lemmatizer.cache_clear()
+    lem = web._lemmatizer("interpretable", "template")
+    ref = lem.template.adapt(target_code="xyz", target_iso=None, donor_code="en", target_name="xyz")
+    assert ref.id == "xyz@template:en"
+
+    class Seg:                                                # a tier-C segment as the pipeline makes it
+        tier, grammar = "C", ref
+        language = type("L", (), {"iso639_3": None})()
+    info = web._code_for(lem, Seg())
+    assert info["lemmatizer_module"] == "generated/xyz_from_en.py"
+    assert info["lemmatizer_code_kind"] == "generated"
+    src = web._module_source(lem, info["lemmatizer_module"])
+    assert "PROVISIONAL" in src and "RULES = [" in src and "LEMMAS = {" in src
+    assert (tmp_path / "_modules" / "xyz_from_en.py").is_file()
+    # never built for a name no request produced, nor for a different donor
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as e:
+        web._module_source(lem, "generated/abc_from_en.py")
+    assert e.value.status_code == 404
+    with pytest.raises(HTTPException) as e:
+        web._module_source(lem, "generated/xyz_from_ru.py")
+    assert e.value.status_code in (404, 409)
+    web._lemmatizer.cache_clear()

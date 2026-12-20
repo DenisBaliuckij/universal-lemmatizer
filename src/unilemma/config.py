@@ -36,6 +36,8 @@ class Config:
     seeds_path: Path = field(default_factory=lambda: _path("ULEMMA_SEEDS", Path(__file__).parent / "seeds"))
     # where generated/provisional grammars are written (own tier, kept apart from curated rules)
     generated_path: Path = field(default_factory=lambda: _path("ULEMMA_GENERATED", _REPOS / "universal-lemmatizer" / "generated-grammars"))
+    # the published standalone per-language modules (lemmatizers/<ISO 639-3>.py)
+    modules_path: Path = field(default_factory=lambda: _path("ULEMMA_MODULES", Path(__file__).resolve().parents[2] / "lemmatizers"))
 
     # --- neural backend (OpenAI-compatible; e.g. the lab GPU LLM). Optional. ---
     llm_url: str | None = field(default_factory=lambda: os.getenv("ULEMMA_LLM_URL"))
