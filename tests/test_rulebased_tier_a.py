@@ -68,3 +68,21 @@ def test_unseen_lemma_uses_learned_edit_script(ru_lemmatizer):
     # 'зелёный' is not in the lexicon; -ого -> -ый is learned from the language's own paradigms
     tok = ru_lemmatizer.analyze("зелёного")
     assert tok.lemma == "зелёный" and tok.origin == "guessed"
+
+
+def test_index_generates_each_lemma_only_in_its_own_categories():
+    """Found by the standalone export (2026-12-20): every lemma was pushed through every
+    category's paradigm, so English nouns got verb/adjective forms ('angryed', 'admiter')."""
+    from unilemma.config import Config
+    from unilemma.integration.lingua_rules import RuleRepo
+    from unilemma.lemmatizer.rulebased import RuleBasedLemmatizer
+    repo = RuleRepo(Config())
+    if "en" not in repo.languages():
+        import pytest
+        pytest.skip("lingua-rules checkout not found")
+    idx = RuleBasedLemmatizer(repo, "en")._index
+    cats_of = repo.lemma_categories("en")
+    for form, analyses in idx.items():
+        for a in analyses:
+            if a.category:
+                assert a.category in cats_of.get(a.lemma, (a.category,)), (form, a)
