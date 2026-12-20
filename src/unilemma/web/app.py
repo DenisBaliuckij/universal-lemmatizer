@@ -334,6 +334,10 @@ function renderSeg(seg){
       <td class="origin">${esc(t.origin)}${t.confidence?(" · "+t.confidence):""}</td>
     </tr>`).join("");
   const srcs = g && g.sources && g.sources.length ? `<div class="note">source: ${esc(g.sources.join(", "))}</div>`:"";
+  // every supported language has a standalone, readable module in lemmatizers/
+  const code = g && g.status==="curated" ? g.id.split("@")[0] : (seg.tier!=="A" && L.iso639_3 ? L.iso639_3 : "");
+  const codeLink = code ? `<div class="note">readable code of this lemmatizer: <a target="_blank" rel="noopener" href="https://github.com/DenisBaliuckij/universal-lemmatizer/blob/main/lemmatizers/${encodeURIComponent(code)}.py">lemmatizers/${esc(code)}.py</a></div>` : "";
+  const notes = (seg.notes||[]).map(n=>`<div class="err">⚠ ${esc(n)} — the rules are written in another script than this text, so its words cannot match them.</div>`).join("");
   return `<div class="seg">
      <div class="badges">
        ${badge("lang: "+esc(L.iso639_3||'?')+(L.script?(" / "+esc(L.script)):""))}
@@ -342,7 +346,7 @@ function renderSeg(seg){
        ${gchip}
      </div>
      <table><thead><tr><th>form</th><th>lemma</th><th>UPOS</th><th>features (UD)</th><th>all readings</th><th>origin</th></tr></thead>
-     <tbody>${rows}</tbody></table>${srcs}
+     <tbody>${rows}</tbody></table>${notes}${srcs}${codeLink}
    </div>`;
 }
 
