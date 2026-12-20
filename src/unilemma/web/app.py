@@ -137,7 +137,7 @@ def _module_source(lem: UniversalLemmatizer, path: str) -> str:
     target, donor = stem.split("_from_", 1)
     if donor not in lem.repo.languages():
         raise HTTPException(status_code=404, detail=f"unknown donor {donor}")
-    target = stem                                             # the adapted grammar's folder
+    lang_name, target = target, stem                          # display name / grammar folder
     from ..codegen import module_from_lemmatizer
     from ..lemmatizer.rulebased import RuleBasedLemmatizer
     # only grammars a lemmatize request actually adapted (never build one for an arbitrary
@@ -154,13 +154,13 @@ def _module_source(lem: UniversalLemmatizer, path: str) -> str:
                                                     f"{meta.get('donor')}, not {donor}: lemmatize again")
     glem = RuleBasedLemmatizer(grepo, target)
     dli = lem.repo.languages()[donor]
-    language = {"module": stem, "code": target, "name": target, "iso639_3": None,
+    language = {"module": stem, "code": lang_name, "name": lang_name, "iso639_3": None,
                 "kind": "generated", "donor": donor, "source": f"template adaptation of {donor}"}
     path_out, _ = module_from_lemmatizer(
         glem, grepo, target, out, stem,
-        f"PROVISIONAL lemmatizer for '{target}' - no lemmatizer of its own; adapted from {dli.name} ({donor})",
-        f"the lingua-rules grammar of {dli.name} ({donor}), cloned for '{target}' by template adaptation "
-        f"(generated on the fly; NOT a curated grammar of '{target}')", language)
+        f"PROVISIONAL lemmatizer for '{lang_name}' - no lemmatizer of its own; adapted from {dli.name} ({donor})",
+        f"the lingua-rules grammar of {dli.name} ({donor}), cloned for '{lang_name}' by template adaptation "
+        f"(generated on the fly; NOT a curated grammar of '{lang_name}')", language)
     return path_out.read_text(encoding="utf-8")
 
 
