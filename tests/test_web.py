@@ -130,3 +130,18 @@ def test_api_lists_seeded_languages_without_rules(client: TestClient) -> None:
     assert all(s["name"] for s in seeded)
     assert d["counts"]["rule_based"] == len(d["lemmatizers"])
     assert d["counts"]["seeded"] == len(seeded)
+
+
+def test_segments_link_to_their_iso639_3_module():
+    """Naming convention: lemmatizers/<ISO 639-3>.py, also for lingua-rules ISO 639-1 dirs (ru)."""
+    from fastapi.testclient import TestClient
+    from unilemma.integration.lingua_rules import RuleRepo
+    from unilemma.config import Config
+    if "ru" not in RuleRepo(Config()).languages():
+        import pytest
+        pytest.skip("lingua-rules checkout not found")
+    from unilemma.web.app import create_app
+    c = TestClient(create_app())
+    r = c.post("/api/lemmatize", json={"text": "мальчики читали книги", "lemmatizer": "ru"})
+    assert r.status_code == 200
+    assert r.json()["segments"][0]["lemmatizer_module"] == "lemmatizers/rus.py"

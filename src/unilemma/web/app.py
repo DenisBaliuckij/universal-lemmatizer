@@ -120,6 +120,16 @@ def create_app() -> FastAPI:
         if req.format == "conllu":
             return PlainTextResponse(conllu_text, media_type="text/plain; charset=utf-8")
         payload = result.to_dict()
+        # link every segment to its readable module in lemmatizers/ (unilemma/modules.py)
+        from ..modules import module_name_for
+        seed_isos = set(lem.neural_gen.seeds.languages())
+        for seg, sd in zip(result.segments, payload["segments"]):
+            mod = None
+            if seg.tier == "A" and seg.grammar is not None:
+                mod = module_name_for(lem.repo, seg.grammar.id.split("@")[0])
+            elif seg.language.iso639_3 in seed_isos:
+                mod = seg.language.iso639_3
+            sd["lemmatizer_module"] = f"lemmatizers/{mod}.py" if mod else None
         payload["conllu"] = conllu_text
         payload["input"] = req.text
         payload["summary"] = _summarise(result)
@@ -335,8 +345,8 @@ function renderSeg(seg){
     </tr>`).join("");
   const srcs = g && g.sources && g.sources.length ? `<div class="note">source: ${esc(g.sources.join(", "))}</div>`:"";
   // every supported language has a standalone, readable module in lemmatizers/
-  const code = g && g.status==="curated" ? g.id.split("@")[0] : (seg.tier!=="A" && L.iso639_3 ? L.iso639_3 : "");
-  const codeLink = code ? `<div class="note">readable code of this lemmatizer: <a target="_blank" rel="noopener" href="https://github.com/DenisBaliuckij/universal-lemmatizer/blob/main/lemmatizers/${encodeURIComponent(code)}.py">lemmatizers/${esc(code)}.py</a></div>` : "";
+  const mod = seg.lemmatizer_module;
+  const codeLink = mod ? `<div class="note">readable code of this lemmatizer: <a target="_blank" rel="noopener" href="https://github.com/DenisBaliuckij/universal-lemmatizer/blob/main/${encodeURI(mod)}">${esc(mod)}</a></div>` : "";
   const notes = (seg.notes||[]).map(n=>`<div class="err">⚠ ${esc(n)} — the rules are written in another script than this text, so its words cannot match them.</div>`).join("");
   return `<div class="seg">
      <div class="badges">
