@@ -8,7 +8,8 @@ Examples::
     unilemma "Los gatos duermen." --format json --lid neural
 
 Formats:  text (default, human-readable)  ·  tsv (form<TAB>lemma per line) ·
-          lemmas (whitespace-joined lemmas) · conll (CoNLL-U-like) · json (full contract).
+          lemmas (whitespace-joined lemmas) · conll/conllu (CoNLL-U: UPOS, UD FEATS,
+          all readings in MISC; HEAD/DEPREL left for a parser) · json (full contract).
 """
 from __future__ import annotations
 
@@ -46,16 +47,9 @@ def _render(res, fmt: str) -> str:
         return " ".join(res.lemmas())
     if fmt == "tsv":
         return "\n".join(f"{t.form}\t{t.lemma}" for s in res.segments for t in s.tokens)
-    if fmt == "conll":
-        lines = []
-        for s in res.segments:
-            L = s.language
-            lines.append(f"# lang = {L.iso639_3 or '?'}  tier = {s.tier}  method = {L.method}")
-            for i, t in enumerate(s.tokens, 1):
-                feats = t.features or "_"
-                lines.append(f"{i}\t{t.form}\t{t.lemma}\t{t.pos or '_'}\t_\t{feats}\t_\t_\t_\t{t.origin}")
-            lines.append("")
-        return "\n".join(lines).rstrip("\n")
+    if fmt in ("conll", "conllu"):
+        from .conllu import render
+        return render(res).rstrip("\n")
     # text (default)
     out = []
     for s in res.segments:
@@ -63,8 +57,10 @@ def _render(res, fmt: str) -> str:
         out.append(f"[{L.iso639_3 or '?'} · {L.status} · {L.method} · tier {s.tier}] "
                    f"{s.grammar.id if s.grammar else '—'}")
         for t in s.tokens:
+            morph = " ".join(x for x in (t.pos, t.feats) if x)
+            alts = f", {len(t.analyses)} readings" if len(t.analyses) > 1 else ""
             out.append(f"  {t.form:<18} -> {t.lemma:<18} ({t.origin}"
-                       f"{', ' + t.features if t.features else ''})")
+                       f"{', ' + morph if morph else ''}{alts})")
     return "\n".join(out)
 
 
@@ -74,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("text", nargs="?", help="text to lemmatize (or use --file / stdin)")
     ap.add_argument("-f", "--file", default=None, help="read input text from a file")
     ap.add_argument("-o", "--out", default=None, help="write output to a file (default: stdout)")
-    ap.add_argument("--format", choices=["text", "tsv", "lemmas", "conll", "json"],
+    ap.add_argument("--format", choices=["text", "tsv", "lemmas", "conll", "conllu", "json"],
                     default="text", help="output format (default: text)")
     ap.add_argument("--lid", choices=["auto", "interpretable", "neural"], default="auto",
                     help="language detection variant")

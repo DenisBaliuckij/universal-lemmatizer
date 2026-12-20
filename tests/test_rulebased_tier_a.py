@@ -36,3 +36,35 @@ def test_irregular_is_curated_regular_is_guessed(en_lemmatizer):
 def test_unknown_word_falls_back_to_itself(en_lemmatizer):
     tok = en_lemmatizer.analyze("qwxz")
     assert tok.lemma == "qwxz" and tok.origin == "fallback"
+
+
+# --- multi-dimension paradigms + learned edit scripts (Russian) ----------------------
+
+@pytest.fixture(scope="module")
+def ru_lemmatizer():
+    repo = RuleRepo(Config())
+    if "ru" not in repo.languages():
+        pytest.skip("lingua-rules Russian checkout not found")
+    return RuleBasedLemmatizer(repo, "ru")
+
+
+def test_slots_cover_three_dimension_paradigms():
+    # Russian adjectives inflect for case x gender x number at once; the engine yields a
+    # form only for that exact feature set, so slot discovery must find 3-dim slots.
+    repo = RuleRepo(Config())
+    if "ru" not in repo.languages():
+        pytest.skip("lingua-rules Russian checkout not found")
+    slots = repo.paradigm_slots("ru", "adjectives")
+    as_sets = {frozenset(sl.split("|")) for sl in slots}
+    assert frozenset({"case=genitive", "gender=masculine", "number=singular"}) in as_sets
+
+
+def test_known_lemma_multidim_form_is_indexed(ru_lemmatizer):
+    tok = ru_lemmatizer.analyze("нового")
+    assert tok.lemma == "новый" and tok.origin == "curated"
+
+
+def test_unseen_lemma_uses_learned_edit_script(ru_lemmatizer):
+    # 'зелёный' is not in the lexicon; -ого -> -ый is learned from the language's own paradigms
+    tok = ru_lemmatizer.analyze("зелёного")
+    assert tok.lemma == "зелёный" and tok.origin == "guessed"

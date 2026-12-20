@@ -19,7 +19,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from ..config import Config
@@ -35,6 +35,8 @@ class LemmatizeRequest(BaseModel):
     lid: str = Field("auto", description="language detection variant")
     generate: str = Field("template", description="how to build rules for a rule-less language")
     hint: str | None = Field(None, description="force a language (code or ISO 639-3)")
+    lemmatizer: str | None = Field(None, description="explicit lingua-rules lemmatizer code (see /api/languages); overrides detection")
+    format: str = Field("json", description="json (full contract) | conllu (CoNLL-U text: UPOS, UD FEATS, all readings in MISC)")
 
 
 @lru_cache(maxsize=8)
@@ -87,6 +89,17 @@ def create_app() -> FastAPI:
     def index() -> str:
         return INDEX_HTML
 
+    @app.get("/api/languages")
+    def languages() -> dict:
+        """Every curated lemmatizer a user can select, with the parts of speech it covers."""
+        items = [{"code": li.code, "name": str(li.name), "iso639_3": li.iso639_3,
+                  "categories": list(li.categories)}
+                 for li in _lemmatizer("auto", "template").available_lemmatizers()]
+        seeded = [{"iso639_3": iso, "name": name}
+                  for iso, name in _lemmatizer("auto", "template").available_seed_languages()]
+        return {"count": len(items), "lemmatizers": items, "seeded": seeded,
+                "counts": {"rule_based": len(items), "seeded": len(seeded)}}
+
     @app.post("/api/lemmatize")
     def lemmatize(req: LemmatizeRequest) -> JSONResponse:
         if not req.text or not req.text.strip():
@@ -94,11 +107,20 @@ def create_app() -> FastAPI:
         lid = req.lid if req.lid in _LID_CHOICES else "auto"
         generate = req.generate if req.generate in _GEN_CHOICES else "template"
         hint = (req.hint or "").strip() or None
+        chosen = (req.lemmatizer or "").strip() or None
+        lem = _lemmatizer(lid, generate)
+        if chosen and not lem.repo.has_rules(chosen):
+            raise HTTPException(status_code=400, detail=f"unknown lemmatizer: {chosen}")
         try:
-            result = _lemmatizer(lid, generate).lemmatize(req.text, hint_language=hint)
+            result = lem.lemmatize(req.text, hint_language=hint, lemmatizer=chosen)
         except Exception as exc:  # noqa: BLE001 - surface failures as 500 JSON, not a stack trace
             raise HTTPException(status_code=500, detail=f"lemmatization failed: {exc}") from exc
+        from ..conllu import render
+        conllu_text = render(result)
+        if req.format == "conllu":
+            return PlainTextResponse(conllu_text, media_type="text/plain; charset=utf-8")
         payload = result.to_dict()
+        payload["conllu"] = conllu_text
         payload["input"] = req.text
         payload["summary"] = _summarise(result)
         return JSONResponse(payload)
@@ -161,6 +183,12 @@ INDEX_HTML = r"""<!doctype html>
   details{margin-top:14px}summary{cursor:pointer;color:var(--muted);font-size:13px}
   pre{overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px}
   .err{color:var(--warn);margin-top:12px}
+  .pick{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .pick .controls{display:flex;flex-wrap:wrap;gap:8px}
+  .pick select{flex:1 1 420px;min-width:260px}
+  .pick input{flex:0 1 220px}
+  .cov{font-size:12.5px;color:var(--muted)}
+  .cov.warn{color:var(--c)}
   footer{color:var(--muted);font-size:12px;margin-top:24px}
 </style>
 </head>
@@ -174,6 +202,16 @@ INDEX_HTML = r"""<!doctype html>
   <div class="panel">
     <textarea id="text" placeholder="e.g. The cats were running down the street."></textarea>
     <div class="examples" id="examples"></div>
+    <div class="pick">
+      <label for="lemmatizer">Language &mdash; <span id="lemcount">loading…</span></label>
+      <div class="controls">
+        <input type="text" id="lemfilter" placeholder="filter: name or code" aria-label="filter lemmatizers">
+        <select id="lemmatizer">
+          <option value="">auto &mdash; detect the language</option>
+        </select>
+      </div>
+      <div class="cov" id="lemcov">Choose the language explicitly to skip detection and test that lemmatizer directly.</div>
+    </div>
     <div class="row">
       <div class="field">
         <label for="lid">Language detection</label>
@@ -222,6 +260,56 @@ function examples(){
   });
 }
 
+const POS = {nouns:"N", verbs:"V", adjectives:"Adj", pronouns:"Pron", articles:"art"};
+let LEMS = [], SEEDS = [];
+const posTags = cats => cats.map(c=>POS[c]||c).join(" ");
+
+function fillLemmatizers(){
+  const q = $("#lemfilter").value.trim().toLowerCase();
+  const sel = $("#lemmatizer"), keep = sel.value;
+  const shown = LEMS.filter(l => !q || l.name.toLowerCase().includes(q) || l.code.toLowerCase().includes(q)
+                                   || (l.iso639_3||"").toLowerCase().includes(q));
+  const seeds = SEEDS.filter(l => !q || l.name.toLowerCase().includes(q) || l.iso639_3.toLowerCase().includes(q));
+  sel.innerHTML = `<option value="">auto — detect the language</option>` +
+    `<optgroup label="Rule-based lemmatizers (curated rules, Tier A) — ${shown.length}">` +
+    shown.map(l=>`<option value="rule:${esc(l.code)}">${esc(l.name)} · ${esc(l.code)}${l.iso639_3&&l.iso639_3!==l.code?" ("+esc(l.iso639_3)+")":""} · ${esc(posTags(l.categories))}</option>`).join("") +
+    `</optgroup><optgroup label="No rules — LLM with same-language seed examples (provisional) — ${seeds.length}">` +
+    seeds.map(l=>`<option value="seed:${esc(l.iso639_3)}">${esc(l.name)} · ${esc(l.iso639_3)} · seeds</option>`).join("") +
+    `</optgroup>`;
+  const vals = [...sel.options].map(o=>o.value);
+  if (vals.includes(keep)) sel.value = keep;
+  else if (q && vals.length > 1) sel.value = vals[1];
+  const total = LEMS.length + SEEDS.length;
+  $("#lemcount").textContent = q ? `${shown.length + seeds.length} of ${total} match`
+     : `${total} languages: ${LEMS.length} rule-based + ${SEEDS.length} seed-based`;
+  describeChoice();
+}
+
+function describeChoice(){
+  const v = $("#lemmatizer").value, cov = $("#lemcov");
+  $("#lid").disabled = $("#generate").disabled = $("#hint").disabled = !!v;
+  if (!v){ cov.className="cov"; cov.textContent="Choose the language explicitly to skip detection and test that lemmatizer directly."; return; }
+  if (v.startsWith("seed:")){
+    cov.className = "cov warn";
+    cov.textContent = "No curated rules for this language: the on-prem LLM lemmatizes it, guided by verified same-language examples. Results are provisional.";
+    return;
+  }
+  const code = v.slice(5);
+  const l = LEMS.find(x=>x.code===code); if(!l) return;
+  const missing = ["nouns","verbs","adjectives","pronouns"].filter(c=>!l.categories.includes(c));
+  cov.className = missing.length ? "cov warn" : "cov";
+  cov.textContent = `Covers: ${l.categories.join(", ")}.` + (missing.length
+     ? ` Words of other classes (${missing.join(", ")}) get no rule and come back with origin "fallback".`
+     : " Full set of major inflecting parts of speech.");
+}
+
+async function loadLemmatizers(){
+  try{
+    const r = await fetch("api/languages"); const d = await r.json();
+    LEMS = d.lemmatizers || []; SEEDS = d.seeded || []; fillLemmatizers();
+  }catch(e){ $("#lemcount").textContent = "list unavailable: "+(e.message||e); }
+}
+
 function badge(txt, cls){ return `<span class="chip ${cls||''}">${txt}</span>`; }
 
 function renderSummary(s){
@@ -241,7 +329,8 @@ function renderSeg(seg){
       <td>${esc(t.form)}</td>
       <td class="lemma">${esc(t.lemma)}</td>
       <td>${esc(t.pos||"")}</td>
-      <td>${esc(t.features||"")}</td>
+      <td title="${esc(t.features||"")}">${esc(t.feats||t.features||"")}</td>
+      <td class="note">${(t.analyses||[]).length>1 ? t.analyses.map(a=>esc(a.lemma+" "+(a.upos||"")+" "+(a.feats||""))).join("<br>") : ""}</td>
       <td class="origin">${esc(t.origin)}${t.confidence?(" · "+t.confidence):""}</td>
     </tr>`).join("");
   const srcs = g && g.sources && g.sources.length ? `<div class="note">source: ${esc(g.sources.join(", "))}</div>`:"";
@@ -252,9 +341,16 @@ function renderSeg(seg){
        ${badge("detect: "+esc(L.method)+" ("+L.confidence+")")}
        ${gchip}
      </div>
-     <table><thead><tr><th>form</th><th>lemma</th><th>pos</th><th>features</th><th>origin</th></tr></thead>
+     <table><thead><tr><th>form</th><th>lemma</th><th>UPOS</th><th>features (UD)</th><th>all readings</th><th>origin</th></tr></thead>
      <tbody>${rows}</tbody></table>${srcs}
    </div>`;
+}
+
+function requestBody(text){
+  const v = $("#lemmatizer").value;
+  if (v.startsWith("rule:")) return {text, lemmatizer: v.slice(5)};
+  if (v.startsWith("seed:")) return {text, hint: v.slice(5), generate: "neural"};
+  return {text, lid:$("#lid").value, generate:$("#generate").value, hint:$("#hint").value};
 }
 
 async function run(){
@@ -265,12 +361,13 @@ async function run(){
   try{
     const res=await fetch("api/lemmatize",{
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({text, lid:$("#lid").value, generate:$("#generate").value, hint:$("#hint").value})
+      body:JSON.stringify(requestBody(text))
     });
     const data=await res.json();
     if(!res.ok){ $("#out").innerHTML=`<div class="err">Error: ${esc(data.detail||res.status)}</div>`; return; }
     const segs=(data.segments||[]).map(renderSeg).join("");
     $("#out").innerHTML=`<div class="panel">${renderSummary(data.summary)}${segs}
+      <details><summary>CoNLL-U (for a dependency parser) · <a href="${URL.createObjectURL(new Blob([data.conllu||""],{type:"text/plain"}))}" download="lemmas.conllu">download</a></summary><pre>${esc(data.conllu||"")}</pre></details>
       <details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(data,null,2))}</pre></details></div>`;
   }catch(e){
     $("#out").innerHTML=`<div class="err">Request failed: ${esc(e.message||e)}</div>`;
@@ -278,6 +375,9 @@ async function run(){
 }
 
 examples();
+loadLemmatizers();
+$("#lemfilter").addEventListener("input", fillLemmatizers);
+$("#lemmatizer").addEventListener("change", describeChoice);
 $("#go").addEventListener("click", run);
 $("#text").addEventListener("keydown", e=>{ if((e.ctrlKey||e.metaKey)&&e.key==="Enter") run(); });
 </script>

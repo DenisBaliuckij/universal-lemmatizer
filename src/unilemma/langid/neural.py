@@ -9,8 +9,11 @@ from __future__ import annotations
 from . import Detection
 from ..normalize import dominant_script
 
-_SYSTEM = ("You are a language identifier. Reply with a single ISO 639-3 language code "
-           "(three lowercase letters) and nothing else. If unsure, reply 'und'.")
+_SYSTEM = ("You are a language identifier. Identify the language the text is WRITTEN in "
+           "(its words and grammar). Ignore what the text is about: names of countries, "
+           "people, places or languages mentioned in it do not matter. Reply with a single "
+           "ISO 639-3 language code (three lowercase letters) and nothing else. "
+           "If unsure, reply 'und'.")
 
 
 class NeuralLID:

@@ -47,6 +47,9 @@ class Config:
     llm_max_tokens: int = field(default_factory=lambda: int(os.getenv("ULEMMA_LLM_MAX_TOKENS", "1024")))
     # number of few-shot exemplars shown to the neural generator (0 disables); lifts small-model quality
     llm_fewshot: int = field(default_factory=lambda: int(os.getenv("ULEMMA_LLM_FEWSHOT", "8")))
+    # also ask the neural generator for UPOS + UD FEATS per word (off by default: the lemma-only
+    # prompt is the one that was measured; a longer answer may cost a small model accuracy)
+    llm_morph: bool = field(default_factory=lambda: os.getenv("ULEMMA_LLM_MORPH", "") in ("1", "true", "yes"))
 
     # --- detection thresholds (open-set rejection, design section 3) ---
     lid_min_score: float = field(default_factory=lambda: float(os.getenv("ULEMMA_LID_MIN_SCORE", "0.015")))

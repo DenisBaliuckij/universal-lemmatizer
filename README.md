@@ -64,7 +64,7 @@ Installs a `unilemma` command (or run `python -m unilemma.cli`):
 unilemma "The children were playing with the boxes."     # human-readable
 unilemma "Кошки бегали по дому весь день." --format tsv   # form<TAB>lemma per line
 unilemma --file article.txt --format lemmas --out out.txt # file in / file out
-cat corpus.txt | unilemma --format conll --hint rus       # stdin, CoNLL-U-like
+cat corpus.txt | unilemma --format conllu --hint rus      # stdin, CoNLL-U for a parser
 unilemma "Die Kinder spielten." --format json             # full contract
 
 # pick variants
@@ -72,7 +72,34 @@ unilemma --hint ru "..."
 unilemma --lid neural --generate neural "..."             # needs ULEMMA_LLM_URL
 ```
 
-Formats: `text` (default) · `tsv` · `lemmas` · `conll` · `json`.
+Formats: `text` (default) · `tsv` · `lemmas` · `conllu` (alias `conll`) · `json`.
+
+### Morphology for parsing (CoNLL-U)
+
+Every token carries, besides the lemma, a UD v2 view of its morphology so the output can be
+fed to a dependency parser as pre-tagged CoNLL-U (HEAD/DEPREL are left `_` for the parser):
+
+```
+# text = Мальчики читали интересные книги.
+1  мальчики    мальчик     NOUN  _  Case=Nom|Number=Plur               _ _ _  Origin=curated|LR=case:nominative,number:plural
+2  читали      читать      VERB  _  Number=Plur|Tense=Past|VerbForm=Fin _ _ _ Origin=curated|LR=number:plural,verb_form:past
+4  книги       книга       NOUN  _  _                                   _ _ _  Origin=curated|Analyses=книга/NOUN/Case:Acc,Number:Plur;книга/NOUN/Case:Gen,Number:Sing;книга/NOUN/Case:Nom,Number:Plur
+```
+
+- **UPOS** from the lingua-rules category (nouns→NOUN, verbs→VERB, adjectives→ADJ,
+  pronouns→PRON, articles→DET).
+- **FEATS** in UD names (`src/unilemma/ud.py` maps all 19 lingua-rules dimensions). Only the
+  features that *every* reading of the chosen lemma agrees on — no context-free guessing.
+  Pairs without a UD equivalent (e.g. `case=oblique`, `noun_class=…`) stay in `LR=` in MISC.
+- **All readings** (`analyses` in JSON, `Analyses=` in MISC): lemma/UPOS/FEATS of each
+  possible analysis, so a tagger or parser can choose the right one in context
+  (`unilemma.conllu.parse_analyses` decodes it).
+- Words lemmatized by the suffix guesser get the readings that the same edit script
+  produces in the language's own paradigms.
+- Neural tier: set `ULEMMA_LLM_MORPH=1` to also ask the LLM for UPOS + UD FEATS (validated
+  against UD; off by default because the lemma-only prompt is the measured one).
+- Web/API: `POST api/lemmatize` returns a `conllu` field; `{"format": "conllu"}` returns the
+  CoNLL-U text itself. Evaluation on UD treebanks: `benchmarks/ud_morph_eval.py`.
 
 ## Use as a library
 
@@ -110,7 +137,9 @@ PYTHONPATH=src python -m pytest tests/test_neural_live.py -v
 { "segments": [ { "span": [0,18],
   "language": { "iso639_3": "eng", "status": "known", "confidence": 0.87, "method": "interpretable", "script": "Latin" },
   "tier": "A", "grammar": { "id": "en@curated", "status": "curated", "sources": ["lingua-rules:en"] },
-  "tokens": [ { "form": "children", "lemma": "child", "features": "number=plural", "confidence": 0.97, "origin": "curated" } ] } ] }
+  "tokens": [ { "form": "children", "lemma": "child", "pos": "NOUN", "feats": "Number=Plur",
+                "features": "number=plural", "confidence": 0.97, "origin": "curated",
+                "analyses": [ { "lemma": "child", "upos": "NOUN", "feats": "Number=Plur", ... } ] } ] } ] }
 ```
 
 ## Prototype scope & honest limits

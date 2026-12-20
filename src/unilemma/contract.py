@@ -6,14 +6,29 @@ from dataclasses import asdict, dataclass, field
 
 
 @dataclass
+class Analysis:
+    """One morphological reading of a surface form. A form can have several (Russian
+    «книги»: gen.sg / nom.pl / acc.pl); choosing among them needs the sentence context,
+    so all of them are returned for a parser or tagger to disambiguate."""
+    lemma: str
+    upos: str | None = None
+    feats: str | None = None          # UD FEATS, e.g. "Case=Acc|Number=Plur"
+    features: str | None = None       # the same reading in lingua-rules terms (lossless)
+    confidence: float = 0.0
+    origin: str = "fallback"
+
+
+@dataclass
 class TokenLemma:
     form: str
     lemma: str
-    pos: str | None = None
-    features: str | None = None
+    pos: str | None = None            # UPOS (UD v2), when the category is known
+    features: str | None = None       # lingua-rules features every reading of `lemma` agrees on
     confidence: float = 0.0
     rule: str | None = None
     origin: str = "fallback"   # curated | generated | guessed | fallback
+    feats: str | None = None          # UD FEATS every reading of `lemma` agrees on
+    analyses: list[Analysis] = field(default_factory=list)   # all readings, best first
 
 
 @dataclass
@@ -42,6 +57,8 @@ class SegmentResult:
     grammar: GrammarRef | None
     tokens: list[TokenLemma] = field(default_factory=list)
     donors: list[dict] | None = None   # for unknown languages: ranked relatives
+    text: str | None = None            # the sentence itself (for CoNLL-U "# text =")
+    notes: list[str] | None = None     # diagnostics, e.g. "rules_script_mismatch: ..."
 
 
 @dataclass

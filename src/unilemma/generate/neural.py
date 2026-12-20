@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import json
 
-from ..contract import TokenLemma
+from .. import ud
+from ..contract import Analysis, TokenLemma
 from ..integration.seeds import SeedRepo
 
 
@@ -70,14 +71,23 @@ class NeuralGenerator:
                         "or infix, and a noun-class prefix may change rather than simply drop):\n"
                         + lines)
 
+        if getattr(self.cfg, "llm_morph", False):
+            answer = ("mapping every given surface form (exactly as written) to an object "
+                      '{"lemma": <lemma>, "upos": <Universal Dependencies UPOS tag>, "feats": '
+                      "<Universal Dependencies FEATS string such as Case=Acc|Number=Plur, or \"_\">}")
+            task = "object {form: {lemma, upos, feats}}"
+            fmt = '{"<surface form>": {"lemma": "<lemma>", "upos": "NOUN", "feats": "Case=Nom|Number=Sing"}, ...}'
+        else:
+            answer = "mapping every given surface form (exactly as written) to its lemma string"
+            task = "object {form: lemma}"
+            fmt = '{"<surface form>": "<lemma>", ...}'
         system = ("You are a computational morphologist. For each given surface word form in "
                   f"{lang}, give its lemma — the dictionary citation form — by reducing it the way "
                   f"{lang} morphology works, as the examples show. Respond with ONLY a JSON object "
-                  "mapping every given surface form (exactly as written) to its lemma string. No "
-                  "commentary, no extra keys, no surrounding text.")
+                  f"{answer}. No commentary, no extra keys, no surrounding text.")
         user = (f"# Task\nLemmatize these {len(words)} {lang} word forms and return a JSON "
-                "object {form: lemma} with exactly one entry per form.\n\n"
-                '# Output format\n{"<surface form>": "<lemma>", ...}'
+                f"{task} with exactly one entry per form.\n\n"
+                f"# Output format\n{fmt}"
                 f"{ex_block}\n\n"
                 f"# Word forms (iso639_3={iso or 'unknown'})\n"
                 f"{json.dumps(words, ensure_ascii=False)}"
@@ -94,10 +104,17 @@ class NeuralGenerator:
             return None
         out = []
         for w in words:
-            lemma = mapping.get(w) or mapping.get(w.lower())
+            val = mapping.get(w) or mapping.get(w.lower())
+            lemma, pos, feats = val, None, None
+            if isinstance(val, dict):            # morph answer: validate against UD
+                lemma = val.get("lemma")
+                pos = ud.valid_upos(val.get("upos"))
+                feats = ud.valid_feats(val.get("feats"))
             if isinstance(lemma, str) and lemma:
-                out.append(TokenLemma(form=w, lemma=lemma, confidence=0.7, origin="generated",
-                                      rule="neural"))
+                an = [Analysis(lemma=lemma, upos=pos, feats=feats, confidence=0.7,
+                               origin="generated")] if (pos or feats) else []
+                out.append(TokenLemma(form=w, lemma=lemma, pos=pos, feats=feats, confidence=0.7,
+                                      origin="generated", rule="neural", analyses=an))
             else:
                 out.append(TokenLemma(form=w, lemma=w.lower(), confidence=0.3, origin="fallback"))
         return out

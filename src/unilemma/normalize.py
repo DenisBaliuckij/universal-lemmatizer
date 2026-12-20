@@ -42,7 +42,13 @@ def _script_of_char(cp: int) -> str | None:
         for lo, hi in ranges:
             if lo <= cp <= hi:
                 return name
-    return None
+    # any other script (Tamil, Bengali, Telugu, Thai, Ethiopic, Syriac, ...): the first word
+    # of the Unicode character name is its script; without this they were all "Unknown"
+    import unicodedata
+    try:
+        return unicodedata.name(chr(cp)).split()[0].title()
+    except ValueError:
+        return None
 
 
 def dominant_script(text: str) -> str:
