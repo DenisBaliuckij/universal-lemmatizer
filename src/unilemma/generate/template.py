@@ -33,6 +33,19 @@ class TemplateAdapter:
         if not donor:
             raise ValueError(f"donor language {donor_code!r} not found in lingua-rules")
         dest = self.out_root / (dir_name or target_code)
+        ref = GrammarRef(id=f"{target_code}@template:{donor_code}", status="provisional",
+                         sources=[f"lingua-rules:{donor_code}", "template-adaptation"])
+        # idempotent: the same adaptation already on disk is reused untouched, so its index
+        # cache (keyed by file mtimes) stays valid instead of a cold rebuild on every request
+        meta_file = dest / "lang.yaml"
+        if dest.is_dir() and not affix_overrides and meta_file.is_file():
+            try:
+                meta = yaml.safe_load(meta_file.read_text(encoding="utf-8")) or {}
+            except (OSError, yaml.YAMLError):
+                meta = {}
+            if meta.get("donor") == donor_code and meta.get("iso639_3") == target_iso \
+                    and meta.get("name") == (target_name or target_code):
+                return ref
         if dest.exists():
             shutil.rmtree(dest)
         shutil.copytree(donor.dir, dest)
@@ -53,8 +66,7 @@ class TemplateAdapter:
                     text = text.replace(old, new)
                 p.write_text(text, encoding="utf-8")
 
-        return GrammarRef(id=f"{target_code}@template:{donor_code}", status="provisional",
-                          sources=[f"lingua-rules:{donor_code}", "template-adaptation"])
+        return ref
 
     def repo_for_generated(self) -> RuleRepo:
         """A RuleRepo bound to the generated-grammar tree (same engine, different rules_dir)."""

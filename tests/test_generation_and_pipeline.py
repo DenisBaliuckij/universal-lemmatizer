@@ -63,3 +63,18 @@ def test_pipeline_result_is_json_serialisable():
     res = UniversalLemmatizer(cfg, lid="interpretable").lemmatize("Dogs run.")
     json.dumps(res.to_dict())   # must not raise
     assert res.to_dict()["segments"][0]["tokens"]
+
+
+def test_template_adaptation_is_idempotent(repo, tmp_path):
+    """Re-adapting the same target from the same donor must not rewrite the files: the index
+    cache is keyed by file mtimes, so a rewrite forced a cold rebuild on every request."""
+    from unilemma.config import Config
+    from unilemma.generate.template import TemplateAdapter
+    cfg = Config()
+    cfg.generated_path = tmp_path
+    ad = TemplateAdapter(repo, cfg)
+    ad.adapt(target_code="xyz", target_iso=None, donor_code="en", target_name="xyz", dir_name="xyz_from_en")
+    f = tmp_path / "xyz_from_en" / "lang.yaml"
+    before = f.stat().st_mtime_ns
+    ad.adapt(target_code="xyz", target_iso=None, donor_code="en", target_name="xyz", dir_name="xyz_from_en")
+    assert f.stat().st_mtime_ns == before
