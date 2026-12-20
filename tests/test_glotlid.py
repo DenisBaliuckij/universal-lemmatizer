@@ -108,3 +108,14 @@ def test_failed_model_load_is_not_retried(tmp_path):
     assert gl.available
     assert gl.detect("hello world") is None                  # load fails -> no answer
     assert not gl.available and "failed to load" in gl.why_unavailable()
+
+
+def test_mixed_script_text_is_detected_per_sentence(repo):
+    class ByScript:
+        def predict(self, text, k=1):
+            cyr = sum("а" <= c.lower() <= "я" for c in text)
+            lat = sum("a" <= c.lower() <= "z" for c in text)
+            return (["__label__rus_Cyrl" if cyr >= lat else "__label__eng_Latn"], [0.99])
+    ul = _ul(ByScript())
+    isos = [s.language.iso639_3 for s in ul.lemmatize("The children were playing. Мальчики читали книги.").segments]
+    assert isos == ["eng", "rus"]

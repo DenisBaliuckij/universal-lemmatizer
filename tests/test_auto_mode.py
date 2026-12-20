@@ -25,6 +25,7 @@ def repo():
 def _stub(cfg_lid="auto"):
     cfg = Config()
     cfg.llm_url = "http://stub"
+    cfg.glotlid_path = None            # these tests exercise the LLM stage of auto mode
     return UniversalLemmatizer(cfg, lid=cfg_lid)
 
 

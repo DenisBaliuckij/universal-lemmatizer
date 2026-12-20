@@ -51,6 +51,18 @@ def _script_of_char(cp: int) -> str | None:
         return None
 
 
+def script_shares(text: str) -> dict[str, float]:
+    """Share of the text's letters per Unicode script."""
+    counts: dict[str, int] = {}
+    for ch in text:
+        if ch.isalpha():
+            s = _script_of_char(ord(ch))
+            if s:
+                counts[s] = counts.get(s, 0) + 1
+    total = sum(counts.values())
+    return {k: v / total for k, v in counts.items()} if total else {}
+
+
 def dominant_script(text: str) -> str:
     """The most frequent Unicode script among the text's letters (ISO 15924-ish)."""
     counts: dict[str, int] = {}

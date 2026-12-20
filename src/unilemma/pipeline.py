@@ -173,8 +173,13 @@ class UniversalLemmatizer:
         # Only a sentence written in a different script is detected on its own.
         doc_det = self._detect(text, hint_language, lemmatizer)
         donors: dict[str, str | None] = {}
+        # a text that substantially mixes scripts (>= 20% of its letters in a second
+        # script) is detected sentence by sentence: one label for the whole text would be
+        # the label of one part (English + Russian -> "rus" for both)
+        from .normalize import script_shares
+        mixed = sum(1 for v in script_shares(text).values() if v >= 0.2) > 1
         for start, end, sent in segment_sentences(text):
-            same_script = dominant_script(sent) in (doc_det.script, "Unknown")
+            same_script = not mixed and dominant_script(sent) in (doc_det.script, "Unknown")
             det = doc_det if (lemmatizer or hint_language or same_script) else \
                 self._detect(sent, hint_language, lemmatizer)
             words = tokenize(sent)

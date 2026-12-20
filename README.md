@@ -181,9 +181,8 @@ half the languages had at most about 6% of their words changed, and accuracy equ
 The causes, in order:
 1. **Coverage.** 1,202 of 1,528 languages know fewer than 100 word forms, and only 257 have
    suffix rules that pass their self-check. Even Russian has 1,439 forms. See the catalogue.
-2. **Language detection.** It was right for about 20% of sentences. The 4B LLM answers with the topic's language
-   (a Spanish sentence about Bulgaria came back as "bul"), and the interpretable detector is built from the same small
-   lexicons. A proper LID model (e.g. GlotLID) is the fix; for now, pick the language explicitly.
+2. **Language detection** was right for only about 20% of sentences. The 4B LLM answered with the topic's language
+   (a Spanish sentence about Bulgaria came back as "bul"). **Fixed with GlotLID v4** (2026-12-20): see below.
 3. **Script.** 29 of 122 checked languages have romanised lexicons, while real text uses the native script
    (Tamil, Telugu, Hindi, Bengali, Korean, Thai, Kazakh, Ukrainian…). The output now says
    `rules_script_mismatch` instead of silently echoing the words.
@@ -193,6 +192,25 @@ The causes, in order:
 
 Data problems to fix in lingua-rules: native-script lexicons, Urdu stored in reversed character order,
 lang.yaml ISO mismatches (Albanian = rmy, Azerbaijani = slq, …).
+
+## Language detection: GlotLID
+
+`auto` mode detects with [GlotLID](https://huggingface.co/cis-lmu/glotlid) v4 first. GlotLID is a fastText classifier
+for 2,411 ISO 639-3 languages (Apache-2.0 plus notices): ~0.1 ms per text, and the text never leaves the host.
+The LLM and the interpretable matcher are asked only when GlotLID is not confident (below `ULEMMA_GLOTLID_MIN`, default 0.5).
+To enable it, `pip install .[glotlid]` and set `ULEMMA_GLOTLID=/path/to/model_v4.bin`. `lid="glotlid"` uses it alone, and
+returns an error if it isn't configured. A text that mixes scripts is detected sentence by sentence.
+
+On the same 198 UD languages (web UI defaults):
+
+| | detected correctly | languages ≥ 90% right | time |
+|---|---:|---:|---:|
+| sentences, LLM first | 20.5% | 23 | 17,762 s |
+| sentences, GlotLID | **59.5%** | **92** | 1,456 s |
+| paragraphs, LLM first | 23.2% | 46 | 17,548 s |
+| paragraphs, GlotLID | **63.6%** | **126** | 1,424 s |
+
+Lemma accuracy only rises from 0.525 to 0.534: detection is no longer the bottleneck; the grammars are.
 
 ## Prototype scope & honest limits
 
