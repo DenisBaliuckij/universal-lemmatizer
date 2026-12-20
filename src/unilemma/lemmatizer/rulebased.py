@@ -37,7 +37,7 @@ from ..integration.lingua_rules import RuleRepo
 
 _MAX_CTX = 6               # longest word ending used as context for an edit script
 _GT_MAX_SLOTS = 12         # run generate-and-test only when the paradigm is this small
-_INDEX_VERSION = 2         # bump when the index format/derivation changes
+_INDEX_VERSION = 3         # bump when the index format/derivation changes
 _RATIOS = (0.5, 0.6, 0.7, 0.8, 0.9)   # candidate majority thresholds for the script guesser
 _BASE_SHARE = 0.5          # self-check mix: share of test words that already are lemmas
 _MARGIN = 0.02             # guesser must beat leaving the word unchanged by this much
@@ -114,9 +114,12 @@ class RuleBasedLemmatizer:
         # every known lemma: itself (base) + its full generated paradigm
         li = self.repo.languages().get(self.code)
         cats = li.categories if li else ()
+        cats_of = self.repo.lemma_categories(self.code)
         for lemma in self.repo.lemmas(self.code):
             add(lemma, _Analysis(lemma, "", "", "curated", 0.9))        # base form
-            for cat in cats:
+            # only the categories whose lexicon lists this lemma: a noun must not get
+            # verb/adjective forms (English "angryed", "admiter" before this fix)
+            for cat in cats_of.get(lemma) or cats:
                 for slot in self.repo.paradigm_slots(self.code, cat):
                     form = self.repo.generate(self.code, cat, lemma, slot)
                     if form:
