@@ -83,11 +83,6 @@ def _summarise(result: LemmatizeResult) -> dict:
 _SAFE = re.compile(r"^[a-z0-9_]{1,64}$")
 
 
-def _generated_name(target: str, donor: str) -> str:
-    clean = lambda x: re.sub(r"[^a-z0-9_]", "_", (x or "gen").lower())[:30]  # noqa: E731
-    return f"{clean(target)}_from_{clean(donor)}"
-
-
 def _code_for(lem: UniversalLemmatizer, seg) -> dict:
     """Which code lemmatized this segment, as a path the UI can show:
     published  lemmatizers/<ISO 639-3>.py         (a curated grammar, or a seed language)
@@ -95,14 +90,14 @@ def _code_for(lem: UniversalLemmatizer, seg) -> dict:
                language's grammar adapted on the fly, written out on first request)
     donor      lemmatizers/<donor>.py             (neural generation: the LLM answer has no
                code; this is the related grammar it was given)"""
-    from ..modules import module_name_for
+    from ..modules import generated_name, module_name_for
     g = seg.grammar
     if seg.tier == "A" and g is not None:
         return {"lemmatizer_module": f"lemmatizers/{module_name_for(lem.repo, g.id.split('@')[0])}.py",
                 "lemmatizer_code_kind": "published", "lemmatizer_code_note": None}
     if g is not None and "@template:" in g.id:
         target, donor = g.id.split("@template:")
-        return {"lemmatizer_module": f"generated/{_generated_name(target, donor)}.py",
+        return {"lemmatizer_module": f"generated/{generated_name(target, donor)}.py",
                 "lemmatizer_code_kind": "generated",
                 "lemmatizer_code_note": f"no lemmatizer of its own: the grammar of "
                                         f"{module_name_for(lem.repo, donor)} adapted on the fly"}
@@ -142,6 +137,7 @@ def _module_source(lem: UniversalLemmatizer, path: str) -> str:
     target, donor = stem.split("_from_", 1)
     if donor not in lem.repo.languages():
         raise HTTPException(status_code=404, detail=f"unknown donor {donor}")
+    target = stem                                             # the adapted grammar's folder
     from ..codegen import module_from_lemmatizer
     from ..lemmatizer.rulebased import RuleBasedLemmatizer
     # only grammars a lemmatize request actually adapted (never build one for an arbitrary

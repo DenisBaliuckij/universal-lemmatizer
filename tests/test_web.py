@@ -175,7 +175,8 @@ def test_unknown_language_gets_generated_code(monkeypatch, tmp_path):
     monkeypatch.delenv("ULEMMA_LLM_URL", raising=False)
     web._lemmatizer.cache_clear()
     lem = web._lemmatizer("interpretable", "template")
-    ref = lem.template.adapt(target_code="xyz", target_iso=None, donor_code="en", target_name="xyz")
+    ref = lem.template.adapt(target_code="xyz", target_iso=None, donor_code="en", target_name="xyz",
+                             dir_name="xyz_from_en")
     assert ref.id == "xyz@template:en"
 
     class Seg:                                                # a tier-C segment as the pipeline makes it
@@ -194,5 +195,23 @@ def test_unknown_language_gets_generated_code(monkeypatch, tmp_path):
     assert e.value.status_code == 404
     with pytest.raises(HTTPException) as e:
         web._module_source(lem, "generated/xyz_from_ru.py")
-    assert e.value.status_code in (404, 409)
+    assert e.value.status_code == 404                        # never adapted from ru
+    web._lemmatizer.cache_clear()
+
+
+def test_two_donors_in_one_text_never_overwrite_each_other(monkeypatch, tmp_path):
+    from unilemma.config import Config
+    from unilemma.integration.lingua_rules import RuleRepo
+    import pytest
+    if "en" not in RuleRepo(Config()).languages():
+        pytest.skip("lingua-rules checkout not found")
+    from unilemma.web import app as web
+    monkeypatch.setenv("ULEMMA_GENERATED", str(tmp_path))
+    web._lemmatizer.cache_clear()
+    lem = web._lemmatizer("interpretable", "template")
+    for donor in ("en", "de"):
+        lem.template.adapt(target_code="xyz", target_iso=None, donor_code=donor, target_name="xyz",
+                           dir_name=f"xyz_from_{donor}")
+    for donor in ("en", "de"):                               # both still served
+        assert "PROVISIONAL" in web._module_source(lem, f"generated/xyz_from_{donor}.py")
     web._lemmatizer.cache_clear()

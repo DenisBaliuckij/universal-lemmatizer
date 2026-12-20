@@ -23,3 +23,11 @@ def module_name_for(repo, code: str) -> str:
     li = langs.get(code)
     base = langs.get(code.split("_", 1)[0]) if "_" in code else None
     return module_name(code, li.iso639_3 if li else None, base.iso639_3 if base else None)
+
+
+def generated_name(target: str | None, donor: str) -> str:
+    """Folder / module stem of a grammar adapted on the fly for a language with no lemmatizer
+    of its own: "<target>_from_<donor>" (one per donor, so they never overwrite each other)."""
+    import re
+    clean = lambda x: re.sub(r"[^a-z0-9_]", "_", (x or "gen").lower())[:30]  # noqa: E731
+    return f"{clean(target)}_from_{clean(donor)}"
