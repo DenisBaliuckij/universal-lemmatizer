@@ -37,7 +37,7 @@ class LanguageTag:
     iso639_3: str | None
     status: str                 # known | generated | unknown
     confidence: float
-    method: str                 # interpretable | neural | hint | ensemble
+    method: str                 # glotlid | interpretable | neural | hint | selected
     script: str | None = None
     embedded: str | None = None
 

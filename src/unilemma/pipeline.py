@@ -20,6 +20,7 @@ from .integration.ontologies import OntologyRepo
 from .integration.prompts import PromptRepo
 from .langid import Detection
 from .langid.interpretable import InterpretableLID
+from .langid.glotlid import GlotLID
 from .langid.neural import NeuralLID
 from .lemmatizer.rulebased import RuleBasedLemmatizer
 from .llm import LLMClient
@@ -38,10 +39,11 @@ class UniversalLemmatizer:
         self.llm = LLMClient(self.cfg)
         self.interp = InterpretableLID(self.repo, self.cfg)
         self.neural = NeuralLID(self.repo, self.llm)
+        self.glotlid = GlotLID(self.repo, self.cfg)
         self.template = TemplateAdapter(self.repo, self.cfg)
         self.neural_gen = NeuralGenerator(self.repo, PromptRepo(self.cfg),
                                           OntologyRepo(self.cfg), self.llm, self.cfg)
-        self.lid = lid                       # auto | interpretable | neural
+        self.lid = lid                       # auto | glotlid | interpretable | neural
         self.generation = generation         # template | neural
         self._tier_a: dict[str, RuleBasedLemmatizer] = {}
         self._tier_gen: dict[tuple[str, str], RuleBasedLemmatizer] = {}
@@ -59,6 +61,21 @@ class UniversalLemmatizer:
             from .normalize import dominant_script
             return Detection(code, iso, 1.0, "hint", dominant_script(text),
                              "known" if code else "unknown")
+        # auto: GlotLID first (fast, on-site, 2,411 languages), then the LLM, then the
+        # interpretable matcher - each only when the previous one has no confident answer
+        if self.lid == "glotlid":                 # explicit choice: never a silent substitute
+            from .langid.glotlid import GlotLIDUnavailable
+            if not self.glotlid.available:
+                raise GlotLIDUnavailable(self.glotlid.why_unavailable())
+            d = self.glotlid.detect(text)
+            if d is None:                         # not confident (or a non-language label)
+                from .normalize import dominant_script
+                return Detection(None, None, 0.0, "glotlid", dominant_script(text), "unknown")
+            return d
+        if self.lid == "auto" and self.glotlid.available:
+            d = self.glotlid.detect(text)
+            if d is not None:
+                return d
         if self.lid in ("neural", "auto") and self.neural.available:
             d = self.neural.detect(text)
             # keep a real neural answer even when no curated grammar exists for it: the
@@ -156,8 +173,13 @@ class UniversalLemmatizer:
         # Only a sentence written in a different script is detected on its own.
         doc_det = self._detect(text, hint_language, lemmatizer)
         donors: dict[str, str | None] = {}
+        # a text that substantially mixes scripts (>= 20% of its letters in a second
+        # script) is detected sentence by sentence: one label for the whole text would be
+        # the label of one part (English + Russian -> "rus" for both)
+        from .normalize import script_shares
+        mixed = sum(1 for v in script_shares(text).values() if v >= 0.2) > 1
         for start, end, sent in segment_sentences(text):
-            same_script = dominant_script(sent) in (doc_det.script, "Unknown")
+            same_script = not mixed and dominant_script(sent) in (doc_det.script, "Unknown")
             det = doc_det if (lemmatizer or hint_language or same_script) else \
                 self._detect(sent, hint_language, lemmatizer)
             words = tokenize(sent)

@@ -72,8 +72,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-o", "--out", default=None, help="write output to a file (default: stdout)")
     ap.add_argument("--format", choices=["text", "tsv", "lemmas", "conll", "conllu", "json"],
                     default="text", help="output format (default: text)")
-    ap.add_argument("--lid", choices=["auto", "interpretable", "neural"], default="auto",
-                    help="language detection variant")
+    ap.add_argument("--lid", choices=["auto", "glotlid", "interpretable", "neural"], default="auto",
+                    help="language detection: auto (GlotLID -> LLM -> interpretable), glotlid "
+                         "(needs ULEMMA_GLOTLID), interpretable or neural")
     ap.add_argument("--generate", choices=["template", "neural"], default="template",
                     help="how to build a lemmatizer for a rule-less language")
     ap.add_argument("--hint", default=None, help="force a language (code or ISO 639-3)")

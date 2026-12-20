@@ -36,6 +36,9 @@ class Config:
     seeds_path: Path = field(default_factory=lambda: _path("ULEMMA_SEEDS", Path(__file__).parent / "seeds"))
     # where generated/provisional grammars are written (own tier, kept apart from curated rules)
     generated_path: Path = field(default_factory=lambda: _path("ULEMMA_GENERATED", _REPOS / "universal-lemmatizer" / "generated-grammars"))
+    # GlotLID language identification (fastText model file, e.g. model_v4.bin); optional
+    glotlid_path: Path | None = field(default_factory=lambda: Path(os.environ["ULEMMA_GLOTLID"]) if os.getenv("ULEMMA_GLOTLID") else None)
+    glotlid_min_prob: float = field(default_factory=lambda: float(os.getenv("ULEMMA_GLOTLID_MIN", "0.5")))
     # the published standalone per-language modules (lemmatizers/<ISO 639-3>.py)
     modules_path: Path = field(default_factory=lambda: _path("ULEMMA_MODULES", Path(__file__).resolve().parents[2] / "lemmatizers"))
 
