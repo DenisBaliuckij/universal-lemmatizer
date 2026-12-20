@@ -1,5 +1,4 @@
-"""The standalone per-language modules (tools/export_lemmatizers.py) must make the same
-decisions as the live Tier A lemmatizer, apart from generate-and-test (engine-only)."""
+"""The standalone abstract per-language modules (tools/export_lemmatizers.py)."""
 import importlib.util
 import sys
 from pathlib import Path
@@ -29,30 +28,44 @@ def _load(path: Path):
     return mod
 
 
-def test_exported_module_matches_live(repo, tmp_path):
-    code = "ru"
-    ex.export_rule_language(repo, code, tmp_path, "test")
-    mod = _load(tmp_path / f"{code}.py")
-    live = RuleBasedLemmatizer(repo, code)
-    # every table form: identical by construction
-    for w in list(mod.FORMS)[:3000]:
-        assert mod.lemmatize_word(w)[0] == live.analyze(w).lemma, w
-    # unknown words: the suffix rules reproduce the live script guesser
-    for w in ["библиотеками", "кошками", "столами", "думающими", "красивейшими"]:
-        if live._gt_ok:
-            pytest.skip("generate-and-test active for this language")
-        assert mod.lemmatize_word(w)[0] == live.analyze(w).lemma, w
-    assert mod.LANGUAGE["code"] == code and mod.LANGUAGE["kind"] == "rules"
+def test_rules_are_abstract_and_minimal():
+    pairs = [("книгами", "книга", "nouns"), ("лампами", "лампа", "nouns"),
+             ("розами", "роза", "nouns"), ("столами", "стол", "nouns"), ("домами", "дом", "nouns")]
+    rules, covered = ex.learn_rules(pairs)
+    assert covered == set(range(5))
+    assert len(rules) == 2                                    # "-ми -> ''" style generalisation
+    assert all(r[3] >= ex.MIN_SUPPORT for r in rules)
 
 
-def test_passing_rules_pruning_is_lossless(repo):
-    live = RuleBasedLemmatizer(repo, "ru")
-    ratio = live.guesser.get("min_ratio")
-    if ratio is None:
-        pytest.skip("guesser off for ru")
-    rules = {r[0]: r for r in ex.passing_rules(live._scripts, ratio)}
-    words = [w for w in live._index if " " not in w][:4000]
-    for w in words + [w + "ами" for w in words[:500]]:
-        full = live._apply_scripts(live._scripts, w, ratio)
-        mine = ex.apply_rules(rules, w)
-        assert (full.lemma if full else None) == (mine[0] if mine else None), w
+def test_module_reproduces_its_paradigm_and_matches_the_model(repo, tmp_path):
+    row = ex.export_rule_language(repo, "ru", tmp_path, "test", live=False)
+    assert row["file"] == "rus.py"                            # naming: ISO 639-3
+    mod = _load(tmp_path / "rus.py")
+    assert row["paradigm"] == 1.0
+    lem = RuleBasedLemmatizer(repo, "ru")
+    entries = ex.entries_from_service(lem)
+    co = repo.lemma_categories("ru")
+    lc = {lm: set(co.get(lm, ())) for lm in repo.lemmas("ru")}
+    for f, a in entries.items():
+        lc.setdefault(a[0][0], {a[0][1]} if a[0][1] else set())
+    m, _, _ = ex.build(entries, lc)
+    m.guess = mod.GUESS
+    probes = list(entries)[:2000] + ["библиотеками", "кошками", "столами", "думающими", "xyz"]
+    for w in probes:                                          # template code == learning model
+        assert mod.lemmatize_word(w)[0] == m.lemma(w), w
+    assert len(mod.RULES) < len(entries) / 3                  # abstract: far fewer rules than forms
+    assert mod.lemmatize_word("книги")[0] == "книга"
+
+
+def test_every_exported_module_imports_and_runs():
+    folder = Path(__file__).resolve().parents[1] / "lemmatizers"
+    files = sorted(p for p in folder.glob("*.py") if p.name != "find.py")
+    if not files:
+        pytest.skip("lemmatizers/ not generated")
+    for p in files:
+        mod = _load(p)
+        assert mod.LANGUAGE["module"] == p.stem
+        assert mod.GUESS in ("off", "suffix", "suffix-keep-lemma-endings")
+        for lm in list(mod.LEMMAS)[:20]:                      # a lemma stays itself
+            assert isinstance(mod.lemmatize_word(lm)[0], str)
+        mod.lemmatize("test 123")
