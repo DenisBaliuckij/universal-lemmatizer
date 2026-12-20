@@ -28,7 +28,7 @@ from ..config import Config
 from ..contract import LemmatizeResult
 from ..pipeline import UniversalLemmatizer
 
-_LID_CHOICES = {"auto", "interpretable", "neural"}
+_LID_CHOICES = {"auto", "glotlid", "interpretable", "neural"}
 _GEN_CHOICES = {"template", "neural"}
 
 
@@ -168,6 +168,17 @@ def _module_source(lem: UniversalLemmatizer, path: str) -> str:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Universal Lemmatizer", docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+    # load GlotLID (~15 s for model_v4.bin) in the background at startup, not on a request
+    def _warm():
+        try:
+            gl = _lemmatizer("auto", "template").glotlid
+            if gl.available:
+                gl.model()
+        except Exception:  # noqa: BLE001 - warm-up is best effort
+            pass
+    import threading
+    threading.Thread(target=_warm, daemon=True).start()
 
     @app.get("/health")
     def health() -> dict:
@@ -317,6 +328,7 @@ INDEX_HTML = r"""<!doctype html>
         <select id="lid">
           <option value="auto">auto</option>
           <option value="interpretable">interpretable (corpora/lexicons)</option>
+          <option value="glotlid">GlotLID (fastText, 2,411 languages)</option>
           <option value="neural">neural (LLM)</option>
         </select>
       </div>
