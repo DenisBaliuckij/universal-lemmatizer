@@ -96,10 +96,12 @@ class UniversalLemmatizer:
                                  sources=["linguist-prompts", "ontologies", f"donor:{donor}"])
                 return toks, ref, "C"
         if donor:                                      # interpretable: adapt a template
+            from .modules import generated_name
             target = det.code or (iso or "gen")
-            ref = self.template.adapt(target_code=target, target_iso=iso,
-                                      donor_code=donor, target_name=name or iso)
-            lem = RuleBasedLemmatizer(self.template.repo_for_generated(), target)
+            folder = generated_name(target, donor)     # one folder per donor: never overwritten
+            ref = self.template.adapt(target_code=target, target_iso=iso, donor_code=donor,
+                                      target_name=name or iso, dir_name=folder)
+            lem = RuleBasedLemmatizer(self.template.repo_for_generated(), folder)
             return lem.lemmatize(words), ref, "C"
         return ([TokenLemma(form=w, lemma=w.lower(), confidence=0.2, origin="fallback")
                  for w in words], None, "none")
@@ -139,6 +141,7 @@ class UniversalLemmatizer:
         # topic-laden one flips the language (a Spanish sentence about Bulgaria -> "bul").
         # Only a sentence written in a different script is detected on its own.
         doc_det = self._detect(text, hint_language, lemmatizer)
+        donors: dict[str, str | None] = {}
         for start, end, sent in segment_sentences(text):
             same_script = dominant_script(sent) in (doc_det.script, "Unknown")
             det = doc_det if (lemmatizer or hint_language or same_script) else \
@@ -157,7 +160,11 @@ class UniversalLemmatizer:
                     # can never match them. Say so instead of silently echoing the words.
                     notes.append(f"rules_script_mismatch: lexicon {lex}, text {txt}")
             else:
-                donor = self._donor_for(sent)
+                # the related grammar is chosen once per text, like the language itself
+                key = text if same_script else sent
+                if key not in donors:
+                    donors[key] = self._donor_for(key)
+                donor = donors[key]
                 tokens, grammar, tier = self._generate(words, det, donor)
                 status = "generated" if grammar else "unknown"
             lang = LanguageTag(glottocode=None, iso639_3=det.iso639_3, status=status,

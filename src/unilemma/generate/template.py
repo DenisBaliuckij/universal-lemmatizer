@@ -26,11 +26,13 @@ class TemplateAdapter:
         self.out_root: Path = Path(cfg.generated_path)
 
     def adapt(self, *, target_code: str, target_iso: str | None, donor_code: str,
-              target_name: str | None = None, affix_overrides: dict[str, str] | None = None) -> GrammarRef:
+              target_name: str | None = None, affix_overrides: dict[str, str] | None = None,
+              dir_name: str | None = None) -> GrammarRef:
+        """Clone the donor grammar into <generated>/<dir_name or target_code>."""
         donor = self.repo.languages().get(donor_code)
         if not donor:
             raise ValueError(f"donor language {donor_code!r} not found in lingua-rules")
-        dest = self.out_root / target_code
+        dest = self.out_root / (dir_name or target_code)
         if dest.exists():
             shutil.rmtree(dest)
         shutil.copytree(donor.dir, dest)
