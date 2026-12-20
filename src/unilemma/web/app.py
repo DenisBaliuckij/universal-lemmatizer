@@ -217,6 +217,8 @@ def create_app() -> FastAPI:
         lem = _lemmatizer(lid, generate)
         if chosen and not lem.repo.has_rules(chosen):
             raise HTTPException(status_code=400, detail=f"unknown lemmatizer: {chosen}")
+        if lid == "glotlid" and not chosen and not hint and not lem.glotlid.available:
+            raise HTTPException(status_code=503, detail=lem.glotlid.why_unavailable())
         try:
             result = lem.lemmatize(req.text, hint_language=hint, lemmatizer=chosen)
         except Exception as exc:  # noqa: BLE001 - surface failures as 500 JSON, not a stack trace

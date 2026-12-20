@@ -72,3 +72,39 @@ def test_live_glotlid():
              "Мальчики читали интересные книги.": "rus"}
     for text, iso in cases.items():
         assert ul.lemmatize(text).segments[0].language.iso639_3 == iso, text
+
+
+def test_explicit_glotlid_never_falls_back_silently(repo, monkeypatch):
+    from unilemma.langid.glotlid import GlotLIDUnavailable
+    cfg = Config()
+    cfg.glotlid_path = None
+    ul = UniversalLemmatizer(cfg, lid="glotlid")
+    with pytest.raises(GlotLIDUnavailable):
+        ul.lemmatize("The children were running.")
+    ul = _ul(Stub("eng_Latn", 0.1))
+    ul.lid = "glotlid"
+    seg = ul.lemmatize("The children were running.").segments[0]
+    assert seg.language.method == "glotlid" and seg.language.iso639_3 is None   # unknown, not interp
+
+
+def test_web_reports_missing_glotlid(monkeypatch):
+    from fastapi.testclient import TestClient
+    from unilemma.web import app as web
+    monkeypatch.delenv("ULEMMA_GLOTLID", raising=False)
+    web._lemmatizer.cache_clear()
+    r = TestClient(web.create_app()).post("/api/lemmatize", json={"text": "cats", "lid": "glotlid"})
+    assert r.status_code == 503 and "GlotLID" in r.json()["detail"]
+    web._lemmatizer.cache_clear()
+
+
+def test_failed_model_load_is_not_retried(tmp_path):
+    from unilemma.langid import glotlid as g
+    pytest.importorskip("fasttext")
+    bad = tmp_path / "broken.bin"
+    bad.write_bytes(b"not a model")
+    cfg = Config()
+    cfg.glotlid_path = bad
+    gl = GlotLID(None, cfg)
+    assert gl.available
+    assert gl.detect("hello world") is None                  # load fails -> no answer
+    assert not gl.available and "failed to load" in gl.why_unavailable()

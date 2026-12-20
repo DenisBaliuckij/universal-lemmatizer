@@ -18,15 +18,26 @@ from . import Detection
 from ..normalize import dominant_script
 
 _MODELS: dict[str, object] = {}          # path -> loaded model, shared by all pipelines
+_FAILED: dict[str, str] = {}             # path -> why loading failed (never retried)
 _LOCK = threading.Lock()
+
+
+class GlotLIDUnavailable(RuntimeError):
+    """lid="glotlid" was asked for but the model is not configured or failed to load."""
 
 
 def _load(path: str):
     with _LOCK:
+        if path in _FAILED:
+            raise GlotLIDUnavailable(_FAILED[path])
         if path not in _MODELS:
-            import fasttext                                   # optional dependency
-            fasttext.FastText.eprint = lambda *a, **k: None   # silence the load warning
-            _MODELS[path] = fasttext.load_model(path)
+            try:
+                import fasttext                               # optional dependency
+                fasttext.FastText.eprint = lambda *a, **k: None   # silence the load warning
+                _MODELS[path] = fasttext.load_model(path)
+            except Exception as exc:  # noqa: BLE001 - remember it: a 15 s retry per request under the lock would serialise every request
+                _FAILED[path] = f"GlotLID model {path} failed to load: {exc}"
+                raise GlotLIDUnavailable(_FAILED[path]) from exc
         return _MODELS[path]
 
 
@@ -41,7 +52,7 @@ class GlotLID:
         if self._model is not None:
             return True
         path = getattr(self.cfg, "glotlid_path", None)
-        if not path:
+        if not path or str(path) in _FAILED:
             return False
         try:
             import fasttext  # noqa: F401
@@ -63,6 +74,12 @@ class GlotLID:
             iso, _, script = lab.removeprefix("__label__").partition("_")
             out.append((iso, script, float(p)))
         return out
+
+    def why_unavailable(self) -> str:
+        path = getattr(self.cfg, "glotlid_path", None)
+        if not path:
+            return "GlotLID is not configured on this server (ULEMMA_GLOTLID is not set)"
+        return _FAILED.get(str(path)) or f"GlotLID model or the fasttext package is missing ({path})"
 
     def detect(self, text: str) -> Detection | None:
         if not self.available or not text.strip():

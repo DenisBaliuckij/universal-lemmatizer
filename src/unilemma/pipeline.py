@@ -63,7 +63,16 @@ class UniversalLemmatizer:
                              "known" if code else "unknown")
         # auto: GlotLID first (fast, on-site, 2,411 languages), then the LLM, then the
         # interpretable matcher - each only when the previous one has no confident answer
-        if self.lid in ("glotlid", "auto") and self.glotlid.available:
+        if self.lid == "glotlid":                 # explicit choice: never a silent substitute
+            from .langid.glotlid import GlotLIDUnavailable
+            if not self.glotlid.available:
+                raise GlotLIDUnavailable(self.glotlid.why_unavailable())
+            d = self.glotlid.detect(text)
+            if d is None:                         # not confident (or a non-language label)
+                from .normalize import dominant_script
+                return Detection(None, None, 0.0, "glotlid", dominant_script(text), "unknown")
+            return d
+        if self.lid == "auto" and self.glotlid.available:
             d = self.glotlid.detect(text)
             if d is not None:
                 return d
